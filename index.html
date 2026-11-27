@@ -177,10 +177,35 @@ footer{background:#172331;color:#fff;margin-top:30px;padding-top:36px}footer .me
 .sec-h h2{line-height:1.3}
 .card h3,.s-name{line-height:1.35}
 .sheet h2{line-height:1.4}
+
+/* motion */
+.prog{position:fixed;top:0;left:0;right:0;height:3px;background:#315f91;transform-origin:right;transform:scaleX(0);z-index:90}
+.hero h1 .ln{display:block;overflow:hidden;padding:.12em 0 .3em;margin-bottom:-.3em}
+.hero h1 .w{display:block;transform:translateY(110%);animation:wup .9s cubic-bezier(.2,.8,.2,1) forwards}
+.hero h1 .ln:nth-child(2) .w{animation-delay:.18s;color:#d8e9f8}
+@keyframes wup{to{transform:none}}
+.hero-row{opacity:0;animation:fup .8s .55s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes fup{from{transform:translateY(24px)}to{opacity:1;transform:none}}
+.arch,.giant,.spin{will-change:transform}
+.card{transition:scale .25s ease,box-shadow .3s;will-change:scale}
+.card.press{scale:.97}
+.card .pic img{transition:transform .25s ease-out;will-change:transform}
+.card .pr{font-variant-numeric:tabular-nums}
+.plus{transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.card:hover .plus,.card.press .plus{transform:rotate(90deg) scale(1.1)}
+.fly{position:fixed;z-index:200;width:22px;height:22px;border-radius:50%;background:#315f91;box-shadow:0 0 0 6px #315f9133;pointer-events:none}
+.bag.bump{animation:bagb .5s}
+@keyframes bagb{30%{transform:scale(1.25) rotate(-4deg)}60%{transform:scale(.95)}}
+.perk.rv:nth-child(2){transition-delay:.1s}.perk.rv:nth-child(3){transition-delay:.2s}
+.look .im img{transition:transform 1.2s cubic-bezier(.2,.8,.2,1);transform:scale(1.2)}
+.look.in .im img{transform:scale(1)}
+.look .big{transition:transform 1.2s cubic-bezier(.2,.8,.2,1);transform:translateX(-30px)}.look.in .big{transform:none}
+footer .mega{will-change:transform}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div class="prog" id="prog"></div>
 <div class="top"><span class="logo">ZiA</span><button class="bag" type="button" id="bagBtn">السلة <b id="cartCount">0</b></button></div>
 <main>
 <section class="hero" id="home">
@@ -188,7 +213,7 @@ footer{background:#172331;color:#fff;margin-top:30px;padding-top:36px}footer .me
  <div class="arch"><img id="heroImg" src="images/hoodie-01-front.jpg" alt="هودي ZiA"></div>
  <svg class="spin" viewBox="0 0 100 100"><defs><path id="c" d="M50 50m-38 0a38 38 0 1 1 76 0a38 38 0 1 1-76 0"/></defs><text><textPath href="#c">NEW DROP • ZiA HOODIES • NEW DROP • </textPath></text></svg><div class="spinc">✦</div>
  <div class="hero-copy">
-  <h1>ارتدي<br><span>الستايل</span></h1>
+  <h1><span class="ln"><span class="w">ارتدي</span></span><span class="ln"><span class="w">الستايل</span></span></h1>
   <div class="hero-row"><p>هوديز تقيلة بقصّة واسعة. اطلب في دقيقة على واتساب.</p><button class="cta" type="button" id="shopBtn">تسوّق ↓</button></div>
  </div>
 </section>
@@ -228,10 +253,10 @@ function sheet(id){['pSheet','cSheet','kSheet'].forEach(s=>$(s).classList.toggle
 function openProduct(id){selectedProduct=products.find(p=>p.id===id);if(!selectedProduct)return;selectedSize='M';selectedColor=0;detailQty=1;$('detailName').textContent=selectedProduct.name;$('detailPrice').textContent=selectedProduct.price+' جنيه';$('detailDesc').textContent=selectedProduct.desc||'';$('detailQty').textContent=1;$('sImg').innerHTML=art(selectedProduct,0);$('detailSizes').innerHTML=(selectedProduct.sizes||['S','M','L','XL','XXL']).map(x=>`<button class="chip ${x===selectedSize?'sel':''}" type="button" data-size="${x}">${x}</button>`).join('');$('detailSizes').querySelectorAll('button').forEach(b=>b.onclick=()=>{selectedSize=b.dataset.size;$('detailSizes').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b))});$('detailColors').innerHTML=selectedProduct.colors.map((c,i)=>`<button class="cdot ${i===0?'sel':''}" type="button" aria-label="${c.name}" style="background:${c.hex}" data-color="${i}"></button>`).join('');$('colorName').textContent='· '+selectedProduct.colors[0].name;$('detailColors').querySelectorAll('.cdot').forEach(b=>b.onclick=()=>{selectedColor=+b.dataset.color;$('detailColors').querySelectorAll('.cdot').forEach(x=>x.classList.toggle('sel',x===b));$('colorName').textContent='· '+selectedProduct.colors[selectedColor].name});sheet('pSheet')}
 function renderProducts(){const r=$('rail');r.innerHTML=products.map((p,i)=>`<article class="card" data-open="${p.id}"><div class="pic">${art(p,0)}</div><span class="no">0${i+1}</span><span class="tag">${p.tag||'ZiA'}</span><div class="info"><div><h3>${p.name}</h3><div class="sw">${p.colors.map(c=>`<i style="background:${c.hex}"></i>`).join('')}</div><div class="pr">${p.price} جنيه</div></div><button class="plus" type="button" aria-label="اختار">+</button></div></article>`).join('');r.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openProduct(+b.dataset.open));const f=products.find(p=>pics(p).length);if(f){$('heroImg').src=pics(f)[0];if(pics(f)[1])$('lookImg').src=pics(f)[1]}const w=['NEW DROP','ZiA HOODIES','FREE DELIVERY*','STREET STYLE'];const m=a=>[0,1,2,3].map(()=>a.map(x=>`<span>${x} ✦</span>`).join('')).join('');$('mqa').innerHTML=m(w);$('mqb').innerHTML=m(w.slice().reverse())}
 function updateCartCount(){$('cartCount').textContent=cart.reduce((a,x)=>a+x.qty,0);updateTotals();$('dock').classList.toggle('on',cart.length>0)}
-function addToCart(){const key=`${selectedProduct.id}-${selectedSize}-${selectedProduct.colors[selectedColor].name}`;const old=cart.find(x=>x.key===key);if(old)old.qty+=detailQty;else cart.push({key,id:selectedProduct.id,name:selectedProduct.name,price:selectedProduct.price,size:selectedSize,color:selectedProduct.colors[selectedColor].name,qty:detailQty});updateCartCount();sheet('cSheet')}
+function addToCart(){flyToBag();const key=`${selectedProduct.id}-${selectedSize}-${selectedProduct.colors[selectedColor].name}`;const old=cart.find(x=>x.key===key);if(old)old.qty+=detailQty;else cart.push({key,id:selectedProduct.id,name:selectedProduct.name,price:selectedProduct.price,size:selectedSize,color:selectedProduct.colors[selectedColor].name,qty:detailQty});updateCartCount();sheet('cSheet')}
 function renderCart(){const box=$('cartItems');if(!cart.length){box.innerHTML='<div class="empty">السلة لسه فاضية</div>';$('goCheckout').disabled=true;updateTotals();return}$('goCheckout').disabled=false;box.innerHTML=cart.map((x,i)=>`<div class="ci"><div class="m">${art(products.find(p=>p.id===x.id),0)}</div><div><h3>${x.name}</h3><p>المقاس: ${x.size} · اللون: ${x.color}</p><p>${x.price} جنيه × ${x.qty}</p><div class="row"><button class="chip" data-minus="${i}" type="button">−</button><button class="chip" data-plus="${i}" type="button">+</button></div></div><button class="rm" data-remove="${i}" type="button">حذف</button></div>`).join('');box.querySelectorAll('[data-minus]').forEach(b=>b.onclick=()=>{cart[+b.dataset.minus].qty--;if(cart[+b.dataset.minus].qty<1)cart.splice(+b.dataset.minus,1);updateCartCount();renderCart()});box.querySelectorAll('[data-plus]').forEach(b=>b.onclick=()=>{cart[+b.dataset.plus].qty++;updateCartCount();renderCart()});box.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{cart.splice(+b.dataset.remove,1);updateCartCount();renderCart()});updateTotals()}
 function totalPrice(){return cart.reduce((n,x)=>n+x.price*x.qty,0)}
-function updateTotals(){const t=totalPrice()+' جنيه';$('checkoutTotal').textContent=t;$('cartTotal').textContent=t;$('dockTxt').textContent=t}
+let shownTotal=0,tw=null;function updateTotals(){const to=totalPrice();$('checkoutTotal').textContent=to+' جنيه';const from=shownTotal;shownTotal=to;if(tw)cancelAnimationFrame(tw);const t0=performance.now();const step=n=>{const k=Math.min(1,(n-t0)/500),e=1-Math.pow(1-k,3),v=Math.round(from+(to-from)*e)+' جنيه';$('cartTotal').textContent=v;$('dockTxt').textContent=v;if(k<1)tw=requestAnimationFrame(step)};tw=requestAnimationFrame(step)}
 $('qtyMinus').onclick=()=>{detailQty=Math.max(1,detailQty-1);$('detailQty').textContent=detailQty};$('qtyPlus').onclick=()=>{detailQty=Math.min(20,detailQty+1);$('detailQty').textContent=detailQty};$('addToCart').onclick=addToCart;
 $('goCheckout').onclick=()=>{if(cart.length)sheet('kSheet')};$('backCart').onclick=()=>sheet('cSheet');$('moreShop').onclick=()=>{sheet(null);$('shop').scrollIntoView()};
 $('bagBtn').onclick=()=>sheet('cSheet');$('dock').onclick=()=>sheet('cSheet');$('scrim').onclick=()=>sheet(null);$('shopBtn').onclick=()=>$('shop').scrollIntoView();
@@ -248,5 +273,20 @@ ${lines}
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')}),{threshold:.15});document.querySelectorAll('.rv').forEach(el=>io.observe(el));
 window.addEventListener('scroll',()=>document.querySelector('.top').classList.toggle('solid',scrollY>window.innerHeight*0.7),{passive:true});
 renderProducts();
+
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function flyToBag(){if(RM)return;const a=$('addToCart').getBoundingClientRect(),b=$('bagBtn').getBoundingClientRect();const d=document.createElement('div');d.className='fly';d.style.left=(a.left+a.width/2-11)+'px';d.style.top=(a.top+a.height/2-11)+'px';document.body.appendChild(d);const dx=b.left+b.width/2-(a.left+a.width/2),dy=b.top+b.height/2-(a.top+a.height/2);d.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${dx*.5}px,${dy*.5-90}px) scale(1.3)`,opacity:1,offset:.45},{transform:`translate(${dx}px,${dy}px) scale(.3)`,opacity:.9}],{duration:750,easing:'cubic-bezier(.5,0,.3,1)'}).onfinish=()=>{d.remove();const g=$('bagBtn');g.classList.remove('bump');void g.offsetWidth;g.classList.add('bump')}}
+if(!RM){
+const hero=document.querySelector('.hero'),arch=document.querySelector('.arch'),giant=document.querySelector('.giant'),spin=document.querySelector('.spin'),mega=document.querySelector('footer .mega'),lookImg=$('lookImg');
+let tk=false;
+function frame(){tk=false;const y=scrollY,h=innerHeight;$('prog').style.transform=`scaleX(${Math.min(1,y/(document.documentElement.scrollHeight-h))})`;if(y<h*1.2){arch.style.translate=`0 ${y*.18}px`;arch.style.scale=1-Math.min(.12,y/h*.12);giant.style.transform=`translate(${-y*.25}px,${y*.12}px)`;spin.style.translate=`0 ${y*.35}px`;document.querySelector('.hero-copy').style.translate=`0 ${-y*.1}px`}
+const r=mega.getBoundingClientRect();if(r.top<h)mega.style.transform=`translateY(${(r.top-h)*.12}px)`;
+railFx()}
+function railFx(){const rail=$('rail'),rr=rail.getBoundingClientRect();if(rr.bottom<0||rr.top>innerHeight)return;const cx=rr.left+rr.width/2;rail.querySelectorAll('.card').forEach(c=>{const b=c.getBoundingClientRect(),d=Math.max(-1,Math.min(1,(b.left+b.width/2-cx)/rr.width));c.style.scale=(1-Math.abs(d)*.08)+'';const im=c.querySelector('img');if(im)im.style.transform=`scale(1.14) translateX(${d*-22}px)`})}
+addEventListener('scroll',()=>{if(!tk){tk=true;requestAnimationFrame(frame)}},{passive:true});
+$('rail').addEventListener('scroll',()=>requestAnimationFrame(railFx),{passive:true});
+document.querySelectorAll('.card').forEach((c,i)=>{c.classList.add('rv');c.style.transitionDelay=(i*90)+'ms';io.observe(c);c.addEventListener('pointerdown',()=>c.classList.add('press'));['pointerup','pointerleave','pointercancel'].forEach(e=>c.addEventListener(e,()=>c.classList.remove('press')))});
+document.querySelectorAll('.card .pr').forEach(el=>{const to=parseInt(el.textContent);const o=new IntersectionObserver(es=>{if(es[0].isIntersecting){o.disconnect();const t0=performance.now();const st=n=>{const k=Math.min(1,(n-t0)/900);el.textContent=Math.round(to*(1-Math.pow(1-k,3)))+' جنيه';if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)}},{threshold:.6});o.observe(el)});
+setTimeout(()=>{frame()},50)}
 </script>
 </body></html>
