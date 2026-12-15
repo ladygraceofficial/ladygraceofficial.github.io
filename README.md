@@ -26,13 +26,13 @@
 
 لما حد يشارك لينك منتج، واتساب بيعرض صورة المنتج واسمه وسعره. ده بيشتغل عن طريق صفحات صغيرة فيها الـ OG tags:
 
-- `product/<id>/index.html` — صفحة المنتج اللي بتتنشر (بتودّي على `/#product-<id>` في الموقع).
-- `share/product-<id>.jpg` و `share/zia-cover.jpg` — صور الكارد 1200×630.
+- `product-<id>.html` — صفحة المنتج اللي بتتنشر (بتودّي على `/#product-<id>` في الموقع).
+- `share-product-<id>.jpg` و `share-cover.jpg` — صور الكارد 1200×630.
 
-لو غيّرت المنتجات أو الصور أو الأسعار، أعد بناء الصفحات دي:
+لو غيّرت المنتجات أو الصور أو الأسعار، أعد بناء الصفحات دي من جذر الريبو:
 
 ```bash
-node scripts/build-share.js && python3 scripts/build-share.py
+python3 build-share.py
 ```
 
 محتاج Python مع Pillow و Node.

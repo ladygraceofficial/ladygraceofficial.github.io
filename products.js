@@ -7,10 +7,10 @@
 window.ZIA_PRODUCTS = [
   {
     id: 1,
-    name: "Classic Logo Hoodie",
-    price: 450,
+    name: "ZiA Black Hoodie",
+    price: 800,
     tag: "جديد",
-    desc: "هودي كلاسيك بشعار ZiA",
+    desc: "هودي أسود بشعار ZiA",
     sizes: ["S", "M", "L", "XL", "XXL"],
     colors: [
       { name: "أسود", hex: "#101216" },
@@ -18,51 +18,55 @@ window.ZIA_PRODUCTS = [
       { name: "رمادي فاتح", hex: "#d9dfe6" }
     ],
     images: [
-      "images/hoodie-01-front.jpg",
-      "images/hoodie-01-back.jpg",
-      "images/hoodie-01-detail.jpg"
+      "images/hoodie-black.png"
     ]
   },
   {
     id: 2,
-    name: "Minimal Hoodie",
-    price: 450,
+    name: "ZiA Navy Hoodie",
+    price: 800,
     tag: "جديد",
-    desc: "تصميم بسيط يناسب كل يوم",
+    desc: "هودي كحلي بتصميم هادي",
     sizes: ["S", "M", "L", "XL", "XXL"],
     colors: [
       { name: "رمادي", hex: "#9aa4ae" },
       { name: "أسود", hex: "#101216" },
       { name: "أبيض", hex: "#f4f4f4" }
     ],
-    images: []
+    images: [
+      "images/hoodie-navy.png"
+    ]
   },
   {
     id: 3,
-    name: "Blue Vibes Hoodie",
-    price: 450,
+    name: "ZiA Grey Hoodie",
+    price: 800,
     tag: "جديد",
-    desc: "لمسة زرقاء بطابع عصري",
+    desc: "هودي رمادي يناسب كل يوم",
     sizes: ["S", "M", "L", "XL", "XXL"],
     colors: [
       { name: "كحلي", hex: "#071426" },
       { name: "أزرق", hex: "#087ef0" },
       { name: "أبيض", hex: "#f4f4f4" }
     ],
-    images: []
+    images: [
+      "images/hoodie-grey.png"
+    ]
   },
   {
     id: 4,
-    name: "Shadow Hoodie",
-    price: 500,
+    name: "ZiA Pink Hoodie",
+    price: 800,
     tag: "مميز",
-    desc: "ستايل داكن ومميز",
+    desc: "هودي بينك بلون جريء",
     sizes: ["S", "M", "L", "XL", "XXL"],
     colors: [
       { name: "أسود", hex: "#101216" },
       { name: "رمادي غامق", hex: "#4c5967" },
       { name: "أزرق رمادي", hex: "#b4c8dd" }
     ],
-    images: []
+    images: [
+      "images/hoodie-pink.png"
+    ]
   }
 ];

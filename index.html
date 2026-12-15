@@ -10,7 +10,7 @@
 <meta property="og:title" content="ZiA | هوديز">
 <meta property="og:description" content="هوديز ZiA بتصميم عصري وخامة مريحة. اختار اللون والمقاس واطلب بسهولة.">
 <meta property="og:url" content="https://zia-store.github.io/zia-store/">
-<meta property="og:image" content="https://zia-store.github.io/zia-store/share/zia-cover.jpg">
+<meta property="og:image" content="https://zia-store.github.io/zia-store/share-cover.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ZiA Premium Hoodies">
@@ -120,7 +120,7 @@ button:active,.button:active,.cta:active,.navbtn:active,.backbtn:active{transfor
 <section id="products" class="view active"><div class="wrap"><div class="section-head"><h2>أحدث المنتجات</h2><span class="hint">اضغط على أي هودي لمشاهدة التفاصيل</span></div><div class="products" id="productGrid"></div></div></section>
 <section id="productDetail" class="view"><div class="wrap"><button class="backbtn" type="button" onclick="goBack('products')">→ رجوع للمنتجات</button><div class="detail-grid"><div><div class="gallery-main" id="galleryMain"></div><div class="gallery-thumbs" id="galleryThumbs"></div></div><div class="detail-info"><div class="eyebrow">ZiA HOODIES</div><h1 id="detailName"></h1><div class="detail-price" id="detailPrice"></div><p>هودي بتصميم عصري وخامة مريحة. الصور المعروضة تجريبية، ويمكن استبدالها بصور المنتج الحقيقية لاحقًا.</p><div class="option-title">اختار المقاس</div><div class="option-row" id="detailSizes"></div><div class="option-title">اختار اللون</div><div class="option-row" id="detailColors"></div><div class="qty-control"><b>الكمية</b><button type="button" id="qtyMinus">−</button><strong id="detailQty">1</strong><button type="button" id="qtyPlus">+</button></div><button class="button detail-add" type="button" id="addToCart">🛒 أضف للسلة</button><button class="backbtn" type="button" id="shareProduct" style="width:100%;margin-top:8px">🔗 مشاركة المنتج</button><p class="note">تقدر تضيف أكتر من هودي للسلة، وبعدها تراجع طلبك وتأكد البيانات.</p></div></div></div></section>
 <section id="cartView" class="view"><div class="wrap"><button class="backbtn" type="button" onclick="goBack('products')">→ متابعة التسوق</button><div class="section-head"><h2>سلة المشتريات</h2><span class="hint">راجع المنتجات قبل تأكيد الطلب</span></div><div class="order" id="cartItems"></div><div class="cart-total"><span>إجمالي المنتجات</span><span id="cartTotal">0 جنيه</span></div><p class="note" style="margin:0 0 10px">الشحن بيتحدد حسب المحافظة في الخطوة اللي بعدها.</p><button class="button" id="goCheckout" style="width:100%">متابعة وتأكيد الطلب</button></div></section>
-<section id="checkoutView" class="view"><div class="wrap"><button class="backbtn" type="button" onclick="goBack('cartView')">→ رجوع للسلة</button><div class="section-head"><h2>تأكيد الطلب</h2><span class="hint">اكتب بياناتك وسنتواصل معك</span></div><form class="order" id="checkoutForm"><div class="order-grid"><div class="field"><label for="customer">الاسم بالكامل</label><input id="customer" required placeholder="اكتب اسمك"></div><div class="field"><label for="phone">رقم الموبايل</label><input id="phone" required type="tel" inputmode="tel" placeholder="01xxxxxxxxx"></div><div class="field full"><label for="gov">المحافظة</label><select id="gov" required><option value="">اختار المحافظة</option></select></div><div class="field full"><label for="address">العنوان بالتفصيل</label><textarea id="address" required placeholder="المنطقة، الشارع، أقرب علامة"></textarea></div><div class="field full"><label for="notes">ملاحظات (اختياري)</label><textarea id="notes" placeholder="أي تفاصيل إضافية عن الطلب"></textarea></div></div><div class="summary" id="orderSummary"><div class="row" id="rowSubtotal"><span>إجمالي المنتجات</span><span id="checkoutSubtotal">0 جنيه</span></div><div class="row" id="rowShipping"><span>الشحن</span><span id="checkoutShipping">اختار المحافظة</span></div><div class="row total"><span>الإجمالي</span><span id="checkoutTotal">0 جنيه</span></div></div><p class="ship-hint" id="shipHint"></p><button class="button" type="submit" style="width:100%">تأكيد الطلب عبر واتساب</button><p class="note">بعد الضغط هيفتح واتساب برسالة جاهزة بكل المنتجات وبياناتك. اضغط إرسال لإتمام الطلب.</p></form></div></section>
+<section id="checkoutView" class="view"><div class="wrap"><button class="backbtn" type="button" onclick="goBack('cartView')">→ رجوع للسلة</button><div class="section-head"><h2>تأكيد الطلب</h2><span class="hint">اكتب بياناتك وسنتواصل معك</span></div><form class="order" id="checkoutForm"><div class="order-grid"><div class="field"><label for="customer">الاسم بالكامل</label><input id="customer" required placeholder="اكتب اسمك"></div><div class="field"><label for="phone">رقم الموبايل</label><input id="phone" required type="tel" inputmode="tel" placeholder="01xxxxxxxxx"></div><div class="field full"><label for="gov">المحافظة</label><select id="gov" required><option value="">اختار المحافظة</option></select></div><div class="field full"><label for="address">العنوان بالتفصيل</label><textarea id="address" required placeholder="المنطقة، الشارع، أقرب علامة"></textarea></div><div class="field full"><label for="notes">ملاحظات (اختياري)</label><textarea id="notes" placeholder="أي تفاصيل إضافية عن الطلب"></textarea></div></div><div class="summary" id="orderSummary"><div class="row" id="rowSubtotal"><span>إجمالي المنتجات</span><span id="checkoutSubtotal">0 جنيه</span></div><div class="row" id="rowShipping"><span>الشحن</span><span id="checkoutShipping">اختار المحافظة</span></div><div class="row" id="rowEta"><span>التوصيل المتوقع</span><span id="checkoutEta">يحدد بعد اختيار المحافظة</span></div><div class="row total"><span>الإجمالي</span><span id="checkoutTotal">0 جنيه</span></div></div><p class="ship-hint" id="shipHint"></p><button class="button" type="submit" style="width:100%">تأكيد الطلب عبر واتساب</button><p class="note">بعد الضغط هيفتح واتساب برسالة جاهزة بكل المنتجات وبياناتك. اضغط إرسال لإتمام الطلب.</p></form></div></section>
 <section class="features"><div class="wrap" style="display:contents"><div class="feature"><strong>↗</strong><b>توصيل سريع</b><br><small>لكل المحافظات حسب التغطية</small></div><div class="feature"><strong>◇</strong><b>دفع عند الاستلام</b><br><small>حسب طريقة الشحن المتاحة</small></div><div class="feature"><strong>✓</strong><b>جودة مضمونة</b><br><small>تفاصيل وخامات نهتم بيها</small></div><div class="feature"><strong>♡</strong><b>خدمة عملاء</b><br><small>إحنا هنا لمساعدتك</small></div></div></section>
 <section id="about"><div class="wrap about"><div class="about-box"><div class="logo">Zi<span class="blue">A</span></div></div><div><div class="eyebrow">ABOUT ZiA</div><h2>أكتر من مجرد هودي</h2><p>ZiA هو أسلوبك الخاص. تصاميم بسيطة وعصرية، بتفاصيل تخلي كل قطعة ليها شخصية.</p><p class="hint">هذه نسخة تجريبية؛ عدّل الأسعار والتفاصيل قبل نشر المتجر للعملاء.</p></div></div></section>
 
@@ -129,24 +129,32 @@ button:active,.button:active,.cta:active,.navbtn:active,.backbtn:active{transfor
 <script>
 /* ============================================================
    إعدادات الشحن — عدّل من هنا وبس
-   freeOver : التوصيل مجاني لو إجمالي المنتجات وصل المبلغ ده (بالجنيه). حط 0 لو عايز تلغيه.
-   defaultRate : سعر الشحن لأي محافظة مش مكتوبة في rates
-   rates : سعر كل محافظة
-   governorates : القايمة اللي بتظهر للعميل في صفحة تأكيد الطلب
+   freeOver : التوصيل مجاني لو إجمالي المنتجات وصل المبلغ ده (بالجنيه). حط 0 لإلغاء المجاني.
+   eta      : مدة التوصيل المتوقعة اللي بتظهر للعميل
+   zones    : كل منطقة بسعرها والمحافظات/المدن اللي بتتبعها
+   defaultRate : سعر أي مكان مش مكتوب في zones
    ============================================================ */
 const ZIA_SHIPPING = {
-  freeOver: 1200,
-  defaultRate: 75,
-  rates: {
-    "الإسكندرية": 45,
-    "القاهرة": 60,
-    "الجيزة": 60
+  freeOver: 2000,
+  defaultRate: 85,
+  eta: {
+    fast: '2-4 أيام عمل',
+    normal: '3-5 أيام عمل'
   },
-  governorates: [
-    "الإسكندرية", "القاهرة", "الجيزة", "القليوبية", "الشرقية", "الدقهلية", "الغربية",
-    "المنوفية", "كفر الشيخ", "البحيرة", "دمياط", "بورسعيد", "الإسماعيلية", "السويس",
-    "شمال سيناء", "جنوب سيناء", "بني سويف", "الفيوم", "المنيا", "أسيوط", "سوهاج",
-    "قنا", "الأقصر", "أسوان", "البحر الأحمر", "الوادي الجديد", "مطروح"
+  zones: [
+    { name: 'الإسكندرية', rate: 50, eta: 'fast',
+      areas: ['الإسكندرية'] },
+    { name: 'القاهرة والجيزة', rate: 75, eta: 'normal',
+      areas: ['القاهرة', 'الجيزة'] },
+    { name: 'المدن الجديدة', rate: 80, eta: 'normal',
+      areas: ['التجمع الخامس', '6 أكتوبر', 'الشروق', 'العبور', 'مدينتي', 'بدر'] },
+    { name: 'الدلتا وباقي المحافظات', rate: 85, eta: 'normal',
+      areas: ['القليوبية', 'الشرقية', 'الدقهلية', 'الغربية', 'المنوفية', 'كفر الشيخ',
+              'البحيرة', 'دمياط', 'بورسعيد', 'الإسماعيلية', 'السويس',
+              'شمال سيناء', 'جنوب سيناء', 'الوادي الجديد'] },
+    { name: 'الصعيد ومطروح والبحر الأحمر', rate: 110, eta: 'normal',
+      areas: ['بني سويف', 'الفيوم', 'المنيا', 'أسيوط', 'سوهاج', 'قنا', 'الأقصر',
+              'أسوان', 'مطروح', 'البحر الأحمر'] }
   ]
 };
 
@@ -183,11 +191,19 @@ function loadCart(){let raw=null;try{raw=localStorage.getItem(CART_KEY)}catch(e)
 function addToCart(){const key=`${selectedProduct.id}-${selectedSize}-${selectedProduct.colors[selectedColor].name}`;const old=cart.find(x=>x.key===key);if(old)old.qty+=detailQty;else cart.push({key,id:selectedProduct.id,name:selectedProduct.name,price:selectedProduct.price,size:selectedSize,color:selectedProduct.colors[selectedColor].name,qty:detailQty});updateCartCount();saveCart();showView('cartView')}
 function renderCart(){const box=$('cartItems');if(!cart.length){box.innerHTML=`<div class="empty">السلة لسه فاضية 🛒<br><br><button class="button" id="emptyShopBtn" type="button">اختار هودي</button></div>`;$('emptyShopBtn').onclick=()=>showView('products');$('cartTotal').textContent='0 جنيه';$('goCheckout').disabled=true;$('goCheckout').style.opacity='.5';updateTotals();return}$('goCheckout').disabled=false;$('goCheckout').style.opacity='1';box.innerHTML=cart.map((x,i)=>`<div class="cart-item"><div class="cart-mini">${hoodieArt(x.id-1,0,false,products.find(p=>p.id===x.id))}</div><div><h3>${x.name}</h3><p>المقاس: ${x.size} · اللون: ${x.color}</p><p>${x.price} جنيه × ${x.qty}</p><div class="option-row"><button class="option-chip" data-minus="${i}" type="button">−</button><button class="option-chip" data-plus="${i}" type="button">+</button></div></div><button class="remove-item" data-remove="${i}" type="button">حذف</button></div>`).join('');box.querySelectorAll('[data-minus]').forEach(b=>b.onclick=()=>{cart[+b.dataset.minus].qty--;if(cart[+b.dataset.minus].qty<1)cart.splice(+b.dataset.minus,1);updateCartCount();saveCart();renderCart()});box.querySelectorAll('[data-plus]').forEach(b=>b.onclick=()=>{cart[+b.dataset.plus].qty++;updateCartCount();saveCart();renderCart()});box.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{cart.splice(+b.dataset.remove,1);updateCartCount();saveCart();renderCart()});$('cartTotal').textContent=totalPrice()+' جنيه';updateTotals()}
 function totalPrice(){return cart.reduce((n,x)=>n+x.price*x.qty,0)}
-function governorateRate(gov){if(!gov)return null;const r=ZIA_SHIPPING.rates[gov];return (r==null?ZIA_SHIPPING.defaultRate:r)}
+const SHIP_RATES = {}, SHIP_ETA = {};
+ZIA_SHIPPING.zones.forEach(z => z.areas.forEach(a => { SHIP_RATES[a] = z.rate; SHIP_ETA[a] = z.eta; }));
+function governorateRate(gov){if(!gov)return null;const r=SHIP_RATES[gov];return (r==null?ZIA_SHIPPING.defaultRate:r)}
+function etaText(gov){if(!gov)return '';const k=SHIP_ETA[gov]||'normal';return ZIA_SHIPPING.eta[k]||''}
 function isFreeShipping(){return ZIA_SHIPPING.freeOver>0&&cart.length>0&&totalPrice()>=ZIA_SHIPPING.freeOver}
 function shippingAmount(){if(!cart.length)return 0;if(isFreeShipping())return 0;const r=governorateRate(selectedGov);return r==null?0:r}
 function orderTotal(){return totalPrice()+shippingAmount()}
-function renderGovernorates(){const sel=$('gov');if(!sel)return;const list=ZIA_SHIPPING.governorates.slice();sel.innerHTML='<option value="">اختار المحافظة</option>'+list.map(g=>`<option value="${g}">${g}</option>`).join('');let saved='';try{saved=localStorage.getItem(GOV_KEY)||''}catch(e){}if(saved&&list.indexOf(saved)>-1){sel.value=saved;selectedGov=saved}else{sel.value='';selectedGov=''}sel.onchange=()=>{selectedGov=sel.value;try{localStorage.setItem(GOV_KEY,selectedGov)}catch(e){}updateTotals()}}
+function renderGovernorates(){const sel=$('gov');if(!sel)return;
+ const groups=ZIA_SHIPPING.zones.map(z=>`<optgroup label="${z.name} — ${z.rate} جنيه">`+z.areas.map(a=>`<option value="${a}">${a}</option>`).join('')+'</optgroup>').join('');
+ sel.innerHTML='<option value="">اختار المحافظة أو المدينة</option>'+groups;
+ let saved='';try{saved=localStorage.getItem(GOV_KEY)||''}catch(e){}
+ if(saved&&SHIP_RATES[saved]!=null){sel.value=saved;selectedGov=saved}else{sel.value='';selectedGov=''}
+ sel.onchange=()=>{selectedGov=sel.value;try{localStorage.setItem(GOV_KEY,selectedGov)}catch(e){}updateTotals()}}
 function updateTotals(){const sub=totalPrice(),free=isFreeShipping(),ship=shippingAmount();
  if($('checkoutSubtotal'))$('checkoutSubtotal').textContent=sub+' جنيه';
  if($('checkoutTotal'))$('checkoutTotal').textContent=(cart.length?sub+ship:0)+' جنيه';
@@ -198,6 +214,8 @@ function updateTotals(){const sub=totalPrice(),free=isFreeShipping(),ship=shippi
   else if(free){shipEl.textContent='مجاني';row.classList.add('free')}
   else if(!selectedGov){shipEl.textContent='اختار المحافظة';row.classList.remove('free')}
   else{shipEl.textContent=ship+' جنيه';row.classList.remove('free')}}
+ const etaEl=$('checkoutEta');
+ if(etaEl)etaEl.textContent=cart.length&&selectedGov?etaText(selectedGov):'يحدد بعد اختيار المحافظة';
  const hint=$('shipHint');
  if(hint){if(!ZIA_SHIPPING.freeOver||!cart.length)hint.textContent='';else if(free)hint.textContent='مبروك، التوصيل مجاني على الطلب ده.';else hint.textContent='باقي '+(ZIA_SHIPPING.freeOver-sub)+' جنيه وتحصل على توصيل مجاني.'}
 }
@@ -212,9 +230,10 @@ ${lines}
 
 إجمالي المنتجات: ${sub} جنيه
 الشحن (${gov}): ${shipLine}
+التوصيل المتوقع: ${etaText(gov)}
 الإجمالي: ${total} جنيه
 ملاحظات: ${notes||'لا يوجد'}`;window.open('https://wa.me/201024178623?text='+encodeURIComponent(message),'_blank')});
-function shareProduct(){if(!selectedProduct)return;const base=new URL('.',location.href);const url=new URL('product/'+selectedProduct.id+'/',base).href;const title=selectedProduct.name+' — '+selectedProduct.price+' جنيه';if(navigator.share){navigator.share({title,text:title,url}).catch(()=>{})}else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(()=>alert('تم نسخ لينك المنتج، ابعته على واتساب.'),()=>alert(url))}else{alert(url)}}
+function shareProduct(){if(!selectedProduct)return;const base=new URL('.',location.href);const url=new URL('product-'+selectedProduct.id+'.html',base).href;const title=selectedProduct.name+' — '+selectedProduct.price+' جنيه';if(navigator.share){navigator.share({title,text:title,url}).catch(()=>{})}else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(()=>alert('تم نسخ لينك المنتج، ابعته على واتساب.'),()=>alert(url))}else{alert(url)}}
 renderProducts();
 loadCart();
 renderGovernorates();
