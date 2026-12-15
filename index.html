@@ -5,6 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ZiA | هوديز</title>
 <meta name="description" content="هوديز ZiA بتصميم عصري وخامة مريحة. اختار اللون والمقاس واطلب بسهولة.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ZiA">
+<meta property="og:title" content="ZiA | هوديز">
+<meta property="og:description" content="هوديز ZiA بتصميم عصري وخامة مريحة. اختار اللون والمقاس واطلب بسهولة.">
+<meta property="og:url" content="https://zia-store.github.io/zia-store/">
+<meta property="og:image" content="https://zia-store.github.io/zia-store/share/zia-cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ZiA Premium Hoodies">
+<meta property="og:locale" content="ar_EG">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 :root{--bg:#ffffff;--panel:#ffffff;--blue:#315f91;--white:#172331;--muted:#68798a;--line:#e4edf5}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#fff;color:#172331;font-family:Arial,Tahoma,sans-serif;line-height:1.7}a{color:inherit;text-decoration:none}.wrap{width:min(1120px,92%);margin:auto}
@@ -81,6 +92,13 @@ button:active,.button:active,.cta:active,.navbtn:active,.backbtn:active{transfor
 /* Auto-rotating product card images */
 .card .product-art img{transition:transform .4s ease,opacity .35s ease}
 .card .product-art img.sliding{opacity:0}
+
+/* Order summary rows (shipping + total) */
+.summary{border-top:1px solid var(--line);margin-top:14px;padding-top:4px}
+.summary .row{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px;color:#41556a;padding:5px 0}
+.summary .row.total{font-size:19px;font-weight:bold;color:#172331;border-top:1px solid var(--line);margin-top:6px;padding-top:10px}
+.summary .row.free span:last-child{color:#1a8a4f;font-weight:bold}
+.ship-hint{font-size:12px;color:#68798a;margin:8px 0 0;min-height:1em}
 </style>
 </head>
 <body>
@@ -100,15 +118,41 @@ button:active,.button:active,.cta:active,.navbtn:active,.backbtn:active{transfor
  </div>
 </section>
 <section id="products" class="view active"><div class="wrap"><div class="section-head"><h2>أحدث المنتجات</h2><span class="hint">اضغط على أي هودي لمشاهدة التفاصيل</span></div><div class="products" id="productGrid"></div></div></section>
-<section id="productDetail" class="view"><div class="wrap"><button class="backbtn" type="button" onclick="goBack('products')">→ رجوع للمنتجات</button><div class="detail-grid"><div><div class="gallery-main" id="galleryMain"></div><div class="gallery-thumbs" id="galleryThumbs"></div></div><div class="detail-info"><div class="eyebrow">ZiA HOODIES</div><h1 id="detailName"></h1><div class="detail-price" id="detailPrice"></div><p>هودي بتصميم عصري وخامة مريحة. الصور المعروضة تجريبية، ويمكن استبدالها بصور المنتج الحقيقية لاحقًا.</p><div class="option-title">اختار المقاس</div><div class="option-row" id="detailSizes"></div><div class="option-title">اختار اللون</div><div class="option-row" id="detailColors"></div><div class="qty-control"><b>الكمية</b><button type="button" id="qtyMinus">−</button><strong id="detailQty">1</strong><button type="button" id="qtyPlus">+</button></div><button class="button detail-add" type="button" id="addToCart">🛒 أضف للسلة</button><p class="note">تقدر تضيف أكتر من هودي للسلة، وبعدها تراجع طلبك وتأكد البيانات.</p></div></div></div></section>
-<section id="cartView" class="view"><div class="wrap"><button class="backbtn" type="button" onclick="goBack('products')">→ متابعة التسوق</button><div class="section-head"><h2>سلة المشتريات</h2><span class="hint">راجع المنتجات قبل تأكيد الطلب</span></div><div class="order" id="cartItems"></div><div class="cart-total"><span>الإجمالي</span><span id="cartTotal">0 جنيه</span></div><button class="button" id="goCheckout" style="width:100%">متابعة وتأكيد الطلب</button></div></section>
-<section id="checkoutView" class="view"><div class="wrap"><button class="backbtn" type="button" onclick="goBack('cartView')">→ رجوع للسلة</button><div class="section-head"><h2>تأكيد الطلب</h2><span class="hint">اكتب بياناتك وسنتواصل معك</span></div><form class="order" id="checkoutForm"><div class="order-grid"><div class="field"><label for="customer">الاسم بالكامل</label><input id="customer" required placeholder="اكتب اسمك"></div><div class="field"><label for="phone">رقم الموبايل</label><input id="phone" required type="tel" inputmode="tel" placeholder="01xxxxxxxxx"></div><div class="field full"><label for="address">العنوان بالتفصيل والمحافظة</label><textarea id="address" required placeholder="المحافظة، المنطقة، الشارع، أقرب علامة"></textarea></div><div class="field full"><label for="notes">ملاحظات (اختياري)</label><textarea id="notes" placeholder="أي تفاصيل إضافية عن الطلب"></textarea></div></div><div class="cart-total"><span>إجمالي الطلب</span><span id="checkoutTotal">0 جنيه</span></div><button class="button" type="submit" style="width:100%">تأكيد الطلب عبر واتساب</button><p class="note">بعد الضغط هيفتح واتساب برسالة جاهزة بكل المنتجات وبياناتك. اضغط إرسال لإتمام الطلب.</p></form></div></section>
+<section id="productDetail" class="view"><div class="wrap"><button class="backbtn" type="button" onclick="goBack('products')">→ رجوع للمنتجات</button><div class="detail-grid"><div><div class="gallery-main" id="galleryMain"></div><div class="gallery-thumbs" id="galleryThumbs"></div></div><div class="detail-info"><div class="eyebrow">ZiA HOODIES</div><h1 id="detailName"></h1><div class="detail-price" id="detailPrice"></div><p>هودي بتصميم عصري وخامة مريحة. الصور المعروضة تجريبية، ويمكن استبدالها بصور المنتج الحقيقية لاحقًا.</p><div class="option-title">اختار المقاس</div><div class="option-row" id="detailSizes"></div><div class="option-title">اختار اللون</div><div class="option-row" id="detailColors"></div><div class="qty-control"><b>الكمية</b><button type="button" id="qtyMinus">−</button><strong id="detailQty">1</strong><button type="button" id="qtyPlus">+</button></div><button class="button detail-add" type="button" id="addToCart">🛒 أضف للسلة</button><button class="backbtn" type="button" id="shareProduct" style="width:100%;margin-top:8px">🔗 مشاركة المنتج</button><p class="note">تقدر تضيف أكتر من هودي للسلة، وبعدها تراجع طلبك وتأكد البيانات.</p></div></div></div></section>
+<section id="cartView" class="view"><div class="wrap"><button class="backbtn" type="button" onclick="goBack('products')">→ متابعة التسوق</button><div class="section-head"><h2>سلة المشتريات</h2><span class="hint">راجع المنتجات قبل تأكيد الطلب</span></div><div class="order" id="cartItems"></div><div class="cart-total"><span>إجمالي المنتجات</span><span id="cartTotal">0 جنيه</span></div><p class="note" style="margin:0 0 10px">الشحن بيتحدد حسب المحافظة في الخطوة اللي بعدها.</p><button class="button" id="goCheckout" style="width:100%">متابعة وتأكيد الطلب</button></div></section>
+<section id="checkoutView" class="view"><div class="wrap"><button class="backbtn" type="button" onclick="goBack('cartView')">→ رجوع للسلة</button><div class="section-head"><h2>تأكيد الطلب</h2><span class="hint">اكتب بياناتك وسنتواصل معك</span></div><form class="order" id="checkoutForm"><div class="order-grid"><div class="field"><label for="customer">الاسم بالكامل</label><input id="customer" required placeholder="اكتب اسمك"></div><div class="field"><label for="phone">رقم الموبايل</label><input id="phone" required type="tel" inputmode="tel" placeholder="01xxxxxxxxx"></div><div class="field full"><label for="gov">المحافظة</label><select id="gov" required><option value="">اختار المحافظة</option></select></div><div class="field full"><label for="address">العنوان بالتفصيل</label><textarea id="address" required placeholder="المنطقة، الشارع، أقرب علامة"></textarea></div><div class="field full"><label for="notes">ملاحظات (اختياري)</label><textarea id="notes" placeholder="أي تفاصيل إضافية عن الطلب"></textarea></div></div><div class="summary" id="orderSummary"><div class="row" id="rowSubtotal"><span>إجمالي المنتجات</span><span id="checkoutSubtotal">0 جنيه</span></div><div class="row" id="rowShipping"><span>الشحن</span><span id="checkoutShipping">اختار المحافظة</span></div><div class="row total"><span>الإجمالي</span><span id="checkoutTotal">0 جنيه</span></div></div><p class="ship-hint" id="shipHint"></p><button class="button" type="submit" style="width:100%">تأكيد الطلب عبر واتساب</button><p class="note">بعد الضغط هيفتح واتساب برسالة جاهزة بكل المنتجات وبياناتك. اضغط إرسال لإتمام الطلب.</p></form></div></section>
 <section class="features"><div class="wrap" style="display:contents"><div class="feature"><strong>↗</strong><b>توصيل سريع</b><br><small>لكل المحافظات حسب التغطية</small></div><div class="feature"><strong>◇</strong><b>دفع عند الاستلام</b><br><small>حسب طريقة الشحن المتاحة</small></div><div class="feature"><strong>✓</strong><b>جودة مضمونة</b><br><small>تفاصيل وخامات نهتم بيها</small></div><div class="feature"><strong>♡</strong><b>خدمة عملاء</b><br><small>إحنا هنا لمساعدتك</small></div></div></section>
 <section id="about"><div class="wrap about"><div class="about-box"><div class="logo">Zi<span class="blue">A</span></div></div><div><div class="eyebrow">ABOUT ZiA</div><h2>أكتر من مجرد هودي</h2><p>ZiA هو أسلوبك الخاص. تصاميم بسيطة وعصرية، بتفاصيل تخلي كل قطعة ليها شخصية.</p><p class="hint">هذه نسخة تجريبية؛ عدّل الأسعار والتفاصيل قبل نشر المتجر للعملاء.</p></div></div></section>
 
 </main><button class="cart-float" type="button" onclick="showView('cartView')">🛒 السلة <span class="cart-count" id="cartCount">0</span></button><footer><div class="wrap foot"><a class="logo" href="#">Zi<span>A</span></a><span>© ZiA — جميع الحقوق محفوظة</span><a href="#home">العودة للأعلى ↑</a></div></footer>
 <script src="products.js"></script>
 <script>
+/* ============================================================
+   إعدادات الشحن — عدّل من هنا وبس
+   freeOver : التوصيل مجاني لو إجمالي المنتجات وصل المبلغ ده (بالجنيه). حط 0 لو عايز تلغيه.
+   defaultRate : سعر الشحن لأي محافظة مش مكتوبة في rates
+   rates : سعر كل محافظة
+   governorates : القايمة اللي بتظهر للعميل في صفحة تأكيد الطلب
+   ============================================================ */
+const ZIA_SHIPPING = {
+  freeOver: 1200,
+  defaultRate: 75,
+  rates: {
+    "الإسكندرية": 45,
+    "القاهرة": 60,
+    "الجيزة": 60
+  },
+  governorates: [
+    "الإسكندرية", "القاهرة", "الجيزة", "القليوبية", "الشرقية", "الدقهلية", "الغربية",
+    "المنوفية", "كفر الشيخ", "البحيرة", "دمياط", "بورسعيد", "الإسماعيلية", "السويس",
+    "شمال سيناء", "جنوب سيناء", "بني سويف", "الفيوم", "المنيا", "أسيوط", "سوهاج",
+    "قنا", "الأقصر", "أسوان", "البحر الأحمر", "الوادي الجديد", "مطروح"
+  ]
+};
+
+const CART_KEY='zia_cart_v1', GOV_KEY='zia_gov_v1';
+let selectedGov='';
+
 const products=window.ZIA_PRODUCTS || [];
 let selectedProduct=null,selectedSize='M',selectedColor=0,detailQty=1,cart=[];
 const $=id=>document.getElementById(id);
@@ -130,21 +174,51 @@ let showcaseIndex=0,showcaseTimer=null;
 function renderShowcase(){const image=$('showcaseImage');if(!image)return;const list=products.filter(p=>Array.isArray(p.images)&&p.images.some(Boolean));const slides=list.length?list:products; if(!slides.length){image.innerHTML='<div class="showcase-fallback"><span>Zi<span>A</span></span><small>PREMIUM HOODIES</small></div>';return}showcaseIndex=((showcaseIndex%slides.length)+slides.length)%slides.length;const p=slides[showcaseIndex];const urls=(p.images||[]).filter(Boolean);image.classList.add('changing');setTimeout(()=>{image.innerHTML=urls.length?`<img src="${urls[showcaseIndex%urls.length]}" alt="${p.name||'هودي ZiA'}" onerror="this.outerHTML='<div class=\'showcase-fallback\'><span>Zi<span>A</span></span><small>PREMIUM HOODIES</small></div>'">`:`<div class="showcase-fallback"><span>Zi<span>A</span></span><small>PREMIUM HOODIES</small></div>`;$('showcaseName').textContent=p.name||'ZiA Premium';$('showcasePrice').textContent=(p.price!=null?p.price+' جنيه':'ستايلك يبدأ من هنا');$('showcaseDots').innerHTML=slides.map((_,i)=>`<button type="button" class="showcase-dot ${i===showcaseIndex?'active':''}" aria-label="عرض الصورة ${i+1}" data-slide="${i}"></button>`).join('');$('showcaseDots').querySelectorAll('[data-slide]').forEach(b=>b.onclick=()=>{showcaseIndex=Number(b.dataset.slide);renderShowcase();restartShowcase()});image.classList.remove('changing')},160)}
 function restartShowcase(){if(showcaseTimer)clearInterval(showcaseTimer);showcaseTimer=setInterval(()=>{showcaseIndex++;renderShowcase()},3200)}
 $('showcasePrev').onclick=()=>{showcaseIndex--;renderShowcase();restartShowcase()};$('showcaseNext').onclick=()=>{showcaseIndex++;renderShowcase();restartShowcase()};
-function updateCartCount(){const count=$('cartCount');count.textContent=cart.reduce((n,x)=>n+x.qty,0);count.classList.remove('bump');void count.offsetWidth;count.classList.add('bump')}
-function addToCart(){const key=`${selectedProduct.id}-${selectedSize}-${selectedProduct.colors[selectedColor].name}`;const old=cart.find(x=>x.key===key);if(old)old.qty+=detailQty;else cart.push({key,id:selectedProduct.id,name:selectedProduct.name,price:selectedProduct.price,size:selectedSize,color:selectedProduct.colors[selectedColor].name,qty:detailQty});updateCartCount();showView('cartView')}
-function renderCart(){const box=$('cartItems');if(!cart.length){box.innerHTML=`<div class="empty">السلة لسه فاضية 🛒<br><br><button class="button" id="emptyShopBtn" type="button">اختار هودي</button></div>`;$('emptyShopBtn').onclick=()=>showView('products');$('cartTotal').textContent='0 جنيه';$('goCheckout').disabled=true;$('goCheckout').style.opacity='.5';updateTotals();return}$('goCheckout').disabled=false;$('goCheckout').style.opacity='1';box.innerHTML=cart.map((x,i)=>`<div class="cart-item"><div class="cart-mini">${hoodieArt(x.id-1,0,false,products.find(p=>p.id===x.id))}</div><div><h3>${x.name}</h3><p>المقاس: ${x.size} · اللون: ${x.color}</p><p>${x.price} جنيه × ${x.qty}</p><div class="option-row"><button class="option-chip" data-minus="${i}" type="button">−</button><button class="option-chip" data-plus="${i}" type="button">+</button></div></div><button class="remove-item" data-remove="${i}" type="button">حذف</button></div>`).join('');box.querySelectorAll('[data-minus]').forEach(b=>b.onclick=()=>{cart[+b.dataset.minus].qty--;if(cart[+b.dataset.minus].qty<1)cart.splice(+b.dataset.minus,1);updateCartCount();renderCart()});box.querySelectorAll('[data-plus]').forEach(b=>b.onclick=()=>{cart[+b.dataset.plus].qty++;updateCartCount();renderCart()});box.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{cart.splice(+b.dataset.remove,1);updateCartCount();renderCart()});$('cartTotal').textContent=totalPrice()+' جنيه';updateTotals()}
-function totalPrice(){return cart.reduce((n,x)=>n+x.price*x.qty,0)}function updateTotals(){$('checkoutTotal').textContent=totalPrice()+' جنيه';if($('cartTotal'))$('cartTotal').textContent=totalPrice()+' جنيه'}
-$('qtyMinus').onclick=()=>{detailQty=Math.max(1,detailQty-1);$('detailQty').textContent=detailQty};$('qtyPlus').onclick=()=>{detailQty=Math.min(20,detailQty+1);$('detailQty').textContent=detailQty};$('addToCart').onclick=addToCart;$('goCheckout').onclick=()=>{if(cart.length)showView('checkoutView')};$('checkoutForm').addEventListener('submit',e=>{e.preventDefault();if(!cart.length){alert('السلة فاضية، اختار هودي الأول.');showView('products');return}const customer=$('customer').value.trim(),phone=$('phone').value.trim(),address=$('address').value.trim(),notes=$('notes').value.trim();const lines=cart.map((x,i)=>`${i+1}) ${x.name} | المقاس: ${x.size} | اللون: ${x.color} | الكمية: ${x.qty} | السعر: ${x.price*x.qty} جنيه`).join('\n');const message=`طلب جديد من متجر ZiA
+function cartQty(){return cart.reduce((n,x)=>n+x.qty,0)}
+function syncCartBadge(){const c=$('cartCount');if(c)c.textContent=cartQty()}
+function updateCartCount(){const count=$('cartCount');count.textContent=cartQty();count.classList.remove('bump');void count.offsetWidth;count.classList.add('bump')}
+/* السلة بتتحفظ في المتصفح: المقاس واللون والكمية بيفضلوا موجودين بعد قفل الصفحة أو عمل ريفريش */
+function saveCart(){try{localStorage.setItem(CART_KEY,JSON.stringify(cart.map(x=>({id:x.id,size:x.size,color:x.color,qty:x.qty}))))}catch(e){}}
+function loadCart(){let raw=null;try{raw=localStorage.getItem(CART_KEY)}catch(e){}if(!raw)return;let arr=[];try{arr=JSON.parse(raw)}catch(e){arr=[]}if(!Array.isArray(arr))return;const rebuilt=[];arr.forEach(x=>{if(!x)return;const p=products.find(q=>q.id===Number(x.id));if(!p)return;const sizes=(p.sizes&&p.sizes.length)?p.sizes:['S','M','L','XL','XXL'];const size=sizes.indexOf(x.size)>-1?x.size:sizes[0];const colors=(p.colors&&p.colors.length)?p.colors:[{name:''}];const color=colors.some(c=>c.name===x.color)?x.color:colors[0].name;const qty=Math.min(20,Math.max(1,Math.round(Number(x.qty)||1)));const key=`${p.id}-${size}-${color}`;const old=rebuilt.find(y=>y.key===key);if(old)old.qty=Math.min(20,old.qty+qty);else rebuilt.push({key,id:p.id,name:p.name,price:p.price,size,color,qty})});cart=rebuilt}
+function addToCart(){const key=`${selectedProduct.id}-${selectedSize}-${selectedProduct.colors[selectedColor].name}`;const old=cart.find(x=>x.key===key);if(old)old.qty+=detailQty;else cart.push({key,id:selectedProduct.id,name:selectedProduct.name,price:selectedProduct.price,size:selectedSize,color:selectedProduct.colors[selectedColor].name,qty:detailQty});updateCartCount();saveCart();showView('cartView')}
+function renderCart(){const box=$('cartItems');if(!cart.length){box.innerHTML=`<div class="empty">السلة لسه فاضية 🛒<br><br><button class="button" id="emptyShopBtn" type="button">اختار هودي</button></div>`;$('emptyShopBtn').onclick=()=>showView('products');$('cartTotal').textContent='0 جنيه';$('goCheckout').disabled=true;$('goCheckout').style.opacity='.5';updateTotals();return}$('goCheckout').disabled=false;$('goCheckout').style.opacity='1';box.innerHTML=cart.map((x,i)=>`<div class="cart-item"><div class="cart-mini">${hoodieArt(x.id-1,0,false,products.find(p=>p.id===x.id))}</div><div><h3>${x.name}</h3><p>المقاس: ${x.size} · اللون: ${x.color}</p><p>${x.price} جنيه × ${x.qty}</p><div class="option-row"><button class="option-chip" data-minus="${i}" type="button">−</button><button class="option-chip" data-plus="${i}" type="button">+</button></div></div><button class="remove-item" data-remove="${i}" type="button">حذف</button></div>`).join('');box.querySelectorAll('[data-minus]').forEach(b=>b.onclick=()=>{cart[+b.dataset.minus].qty--;if(cart[+b.dataset.minus].qty<1)cart.splice(+b.dataset.minus,1);updateCartCount();saveCart();renderCart()});box.querySelectorAll('[data-plus]').forEach(b=>b.onclick=()=>{cart[+b.dataset.plus].qty++;updateCartCount();saveCart();renderCart()});box.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{cart.splice(+b.dataset.remove,1);updateCartCount();saveCart();renderCart()});$('cartTotal').textContent=totalPrice()+' جنيه';updateTotals()}
+function totalPrice(){return cart.reduce((n,x)=>n+x.price*x.qty,0)}
+function governorateRate(gov){if(!gov)return null;const r=ZIA_SHIPPING.rates[gov];return (r==null?ZIA_SHIPPING.defaultRate:r)}
+function isFreeShipping(){return ZIA_SHIPPING.freeOver>0&&cart.length>0&&totalPrice()>=ZIA_SHIPPING.freeOver}
+function shippingAmount(){if(!cart.length)return 0;if(isFreeShipping())return 0;const r=governorateRate(selectedGov);return r==null?0:r}
+function orderTotal(){return totalPrice()+shippingAmount()}
+function renderGovernorates(){const sel=$('gov');if(!sel)return;const list=ZIA_SHIPPING.governorates.slice();sel.innerHTML='<option value="">اختار المحافظة</option>'+list.map(g=>`<option value="${g}">${g}</option>`).join('');let saved='';try{saved=localStorage.getItem(GOV_KEY)||''}catch(e){}if(saved&&list.indexOf(saved)>-1){sel.value=saved;selectedGov=saved}else{sel.value='';selectedGov=''}sel.onchange=()=>{selectedGov=sel.value;try{localStorage.setItem(GOV_KEY,selectedGov)}catch(e){}updateTotals()}}
+function updateTotals(){const sub=totalPrice(),free=isFreeShipping(),ship=shippingAmount();
+ if($('checkoutSubtotal'))$('checkoutSubtotal').textContent=sub+' جنيه';
+ if($('checkoutTotal'))$('checkoutTotal').textContent=(cart.length?sub+ship:0)+' جنيه';
+ if($('cartTotal'))$('cartTotal').textContent=sub+' جنيه';
+ const shipEl=$('checkoutShipping');
+ if(shipEl){const row=shipEl.closest('.row');
+  if(!cart.length){shipEl.textContent='0 جنيه';row.classList.remove('free')}
+  else if(free){shipEl.textContent='مجاني';row.classList.add('free')}
+  else if(!selectedGov){shipEl.textContent='اختار المحافظة';row.classList.remove('free')}
+  else{shipEl.textContent=ship+' جنيه';row.classList.remove('free')}}
+ const hint=$('shipHint');
+ if(hint){if(!ZIA_SHIPPING.freeOver||!cart.length)hint.textContent='';else if(free)hint.textContent='مبروك، التوصيل مجاني على الطلب ده.';else hint.textContent='باقي '+(ZIA_SHIPPING.freeOver-sub)+' جنيه وتحصل على توصيل مجاني.'}
+}
+$('qtyMinus').onclick=()=>{detailQty=Math.max(1,detailQty-1);$('detailQty').textContent=detailQty};$('qtyPlus').onclick=()=>{detailQty=Math.min(20,detailQty+1);$('detailQty').textContent=detailQty};$('addToCart').onclick=addToCart;$('shareProduct').onclick=shareProduct;$('goCheckout').onclick=()=>{if(cart.length)showView('checkoutView')};$('checkoutForm').addEventListener('submit',e=>{e.preventDefault();if(!cart.length){alert('السلة فاضية، اختار هودي الأول.');showView('products');return}const gov=$('gov').value;if(!gov){alert('اختار المحافظة الأول عشان نحسب الشحن.');$('gov').focus();return}const customer=$('customer').value.trim(),phone=$('phone').value.trim(),address=$('address').value.trim(),notes=$('notes').value.trim();const sub=totalPrice(),ship=shippingAmount(),free=isFreeShipping(),total=sub+ship;const lines=cart.map((x,i)=>`${i+1}) ${x.name} | المقاس: ${x.size} | اللون: ${x.color} | الكمية: ${x.qty} | السعر: ${x.price*x.qty} جنيه`).join('\n');const shipLine=free?'مجاني (الشحن مجاني فوق '+ZIA_SHIPPING.freeOver+' جنيه)':ship+' جنيه';const message=`طلب جديد من متجر ZiA
 الاسم: ${customer}
 رقم العميل: ${phone}
+المحافظة: ${gov}
 العنوان: ${address}
 
 تفاصيل الطلب:
 ${lines}
 
-الإجمالي: ${totalPrice()} جنيه
+إجمالي المنتجات: ${sub} جنيه
+الشحن (${gov}): ${shipLine}
+الإجمالي: ${total} جنيه
 ملاحظات: ${notes||'لا يوجد'}`;window.open('https://wa.me/201024178623?text='+encodeURIComponent(message),'_blank')});
+function shareProduct(){if(!selectedProduct)return;const base=new URL('.',location.href);const url=new URL('product/'+selectedProduct.id+'/',base).href;const title=selectedProduct.name+' — '+selectedProduct.price+' جنيه';if(navigator.share){navigator.share({title,text:title,url}).catch(()=>{})}else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(()=>alert('تم نسخ لينك المنتج، ابعته على واتساب.'),()=>alert(url))}else{alert(url)}}
 renderProducts();
+loadCart();
+renderGovernorates();
+syncCartBadge();
 applyRoute();
 </script>
 </body></html>
