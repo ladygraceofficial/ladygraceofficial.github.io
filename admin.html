@@ -1,0 +1,659 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>إدارة المتجر — ZiA</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+:root{--blue:#315f91;--navy:#172331;--line:#dbe6f1;--muted:#68798a;--bg:#f6faff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--navy);font-family:"Cairo","Segoe UI",Tahoma,Arial,sans-serif;font-size:15px;line-height:1.6}
+a{color:var(--blue)}
+header{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line);padding:10px 14px;display:flex;align-items:center;gap:10px}
+header .brand{font-weight:900;direction:ltr;font-size:19px;letter-spacing:-1px}
+header .brand span{color:var(--blue)}
+header .sp{flex:1}
+header button{font:inherit}
+.wrap{max-width:720px;margin:0 auto;padding:14px 12px 90px}
+h1{font-size:20px;margin:8px 0 2px}
+.sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer}
+.btn.ghost{background:#eef5fd;color:var(--blue)}
+.btn.danger{background:#fdecea;color:#b3261e}
+.btn.sm{padding:7px 11px;font-size:13px;border-radius:9px}
+.btn:disabled{opacity:.55}
+.row{display:flex;gap:8px;align-items:center}
+.field{margin:10px 0}
+.field label{display:block;font-size:13px;font-weight:700;margin-bottom:4px}
+.input,textarea,select{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;background:#fff;color:var(--navy)}
+textarea{min-height:70px;resize:vertical}
+.pcard{display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:center}
+.pthumb{width:64px;height:64px;border-radius:10px;border:1px solid var(--line);background:#f2f8ff;display:flex;align-items:center;justify-content:center;overflow:hidden;font-weight:900;color:var(--blue);direction:ltr}
+.pthumb img{width:100%;height:100%;object-fit:cover}
+.pname{font-weight:700;font-size:15px}
+.pmeta{color:var(--muted);font-size:12.5px}
+.badge{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:700;background:#eef5fd;color:var(--blue);margin-inline-start:6px}
+.badge.off{background:#fff4e5;color:#8a5a00}
+.actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid #cddbe7;background:#fff;border-radius:8px;padding:7px 12px;font:inherit;cursor:pointer}
+.chip.on{border:2px solid var(--blue);background:#eef7ff;color:#075a9d;font-weight:700}
+.imgslot{border:1px dashed #c9d8e6;border-radius:12px;padding:8px;text-align:center;background:#fbfdff}
+.imgslot .prev{height:96px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:8px;background:#f2f8ff;margin-bottom:6px}
+.imgslot .prev img{max-width:100%;max-height:96px}
+.imgslot .lbl{font-size:12.5px;color:var(--muted)}
+.imggrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.colorrow{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.colorrow input[type=color]{width:44px;height:38px;padding:2px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.colorrow input[type=text]{flex:1}
+.note{font-size:12.5px;color:var(--muted)}
+.err{color:#b3261e;font-size:13px}
+.ok{color:#1b6e2f;font-size:13px}
+.bar{position:fixed;inset-inline:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 12px;display:flex;gap:8px;justify-content:center}
+.bar .btn{flex:1;max-width:340px}
+.hide{display:none!important}
+.center{text-align:center}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">Zi<span>A</span></div>
+  <div class="sp"></div>
+  <a href="./" class="btn ghost sm" target="_blank" rel="noopener">شوف الموقع</a>
+  <button type="button" class="btn ghost sm hide" id="logoutBtn">خروج</button>
+</header>
+
+<div class="wrap">
+  <div id="app"></div>
+</div>
+
+<div class="bar hide" id="bar">
+  <button type="button" class="btn ghost" id="cancelBtn">إلغاء</button>
+  <button type="button" class="btn" id="saveBtn">حفظ المنتج</button>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  var OWNER = 'zia-store', REPO = 'zia-store', BRANCH = 'main';
+  var API = 'https://api.github.com/repos/' + OWNER + '/' + REPO + '/contents/';
+  var KEY_STORE = 'zia_admin_v2';       // مشفّر: التوكن مقفول بكلمة السر
+  var KEY_SESS  = 'zia_admin_sess_v2';  // جلسة الصفحة الحالية (توكن مفكوك)
+  var DEFAULT_SIZES = ['S','M','L','XL','XXL'];
+  var SLOTS = ['وش','ضهر','جنب'];
+
+  var app = document.getElementById('app');
+  var bar = document.getElementById('bar');
+  var saveBtn = document.getElementById('saveBtn');
+  var cancelBtn = document.getElementById('cancelBtn');
+  var logoutBtn = document.getElementById('logoutBtn');
+
+  var state = { token: '', products: [], sha: '', editing: null, saving: false };
+
+  /* ---------- helpers ---------- */
+  function esc(v){
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function el(id){ return document.getElementById(id); }
+  function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+  function lsSet(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+  function lsDel(k){ try { localStorage.removeItem(k); } catch(e){} }
+  function ssGet(k){ try { return sessionStorage.getItem(k); } catch(e){ return null; } }
+  function ssSet(k,v){ try { sessionStorage.setItem(k,v); } catch(e){} }
+  function ssDel(k){ try { sessionStorage.removeItem(k); } catch(e){} }
+
+  function b64encodeUtf8(str){
+    var bytes = new TextEncoder().encode(str), bin = '';
+    for (var i = 0; i < bytes.length; i += 0x8000) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    }
+    return btoa(bin);
+  }
+  function b64decodeUtf8(b64){
+    var bin = atob(String(b64).replace(/\s/g, ''));
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  /* ---------- تشفير كلمة السر ---------- */
+  function bufToB64(buf){
+    var b = new Uint8Array(buf), s = '';
+    for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+    return btoa(s);
+  }
+  function b64ToBuf(b64){
+    var bin = atob(b64), out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  async function deriveKey(password, salt){
+    var base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: salt, iterations: 200000, hash: 'SHA-256' },
+      base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']
+    );
+  }
+  async function lockToken(token, password){
+    var salt = crypto.getRandomValues(new Uint8Array(16));
+    var iv = crypto.getRandomValues(new Uint8Array(12));
+    var key = await deriveKey(password, salt);
+    var ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, new TextEncoder().encode(token));
+    return JSON.stringify({ v: 1, salt: bufToB64(salt), iv: bufToB64(iv), ct: bufToB64(ct) });
+  }
+  async function unlockToken(blob, password){
+    var o = JSON.parse(blob);
+    var key = await deriveKey(password, b64ToBuf(o.salt));
+    var pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ToBuf(o.iv) }, key, b64ToBuf(o.ct));
+    return new TextDecoder().decode(pt);
+  }
+
+  /* ---------- GitHub API ---------- */
+  async function ghGet(path){
+    var r = await fetch(API + path + '?ref=' + BRANCH + '&t=' + Date.now(), {
+      headers: { 'Authorization': 'Bearer ' + state.token, 'Accept': 'application/vnd.github+json' }
+    });
+    if (r.status === 404) return null;
+    if (r.status === 401 || r.status === 403) { var e = new Error('auth'); e.code = 'auth'; throw e; }
+    if (!r.ok) { var e2 = new Error('http ' + r.status); e2.code = 'http'; throw e2; }
+    var d = await r.json();
+    return { sha: d.sha, text: d.content ? b64decodeUtf8(d.content) : '' };
+  }
+  async function ghPut(path, base64, message, sha){
+    var body = { message: message, content: base64, branch: BRANCH };
+    if (sha) body.sha = sha;
+    var r = await fetch(API + path, {
+      method: 'PUT',
+      headers: { 'Authorization': 'Bearer ' + state.token, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    if (r.status === 401 || r.status === 403) { var e = new Error('auth'); e.code = 'auth'; throw e; }
+    if (r.status === 409 || r.status === 422) { var e3 = new Error('conflict'); e3.code = 'conflict'; throw e3; }
+    if (!r.ok) { var e4 = new Error('http ' + r.status); e4.code = 'http'; throw e4; }
+    return await r.json();
+  }
+  async function ghPutText(path, text, message, sha){
+    return ghPut(path, b64encodeUtf8(text), message, sha);
+  }
+
+  /* ---------- ملف المنتجات ---------- */
+  function parseProducts(text){
+    var sandbox = { window: {} };
+    var fn = new Function('window', text + '\n;return window.ZIA_PRODUCTS || [];');
+    var list = fn(sandbox.window);
+    return Array.isArray(list) ? list : [];
+  }
+  function productsFileText(list){
+    var head = '/*\n ZiA — ملف المنتجات.\n الملف ده بيتكتب من صفحة الإدارة admin.html. لو عدّلت فيه بإيدك برضه شغّال.\n hidden:true معناها المنتج مخفي من الموقع.\n*/\n';
+    return head + 'window.ZIA_PRODUCTS = ' + JSON.stringify(list, null, 2) + ';\n';
+  }
+  async function loadProducts(){
+    var file = await ghGet('products.js');
+    if (!file) throw new Error('مفيش ملف products.js');
+    state.sha = file.sha;
+    state.products = parseProducts(file.text);
+  }
+  async function saveProducts(message){
+    var text = productsFileText(state.products);
+    parseProducts(text); // لو الملف اتكسر، نوقف قبل ما نرفع
+    try {
+      await ghPutText('products.js', text, message, state.sha);
+    } catch (e) {
+      if (e.code === 'conflict') {
+        var fresh = await ghGet('products.js');
+        state.sha = fresh.sha;
+        await ghPutText('products.js', text, message, state.sha);
+      } else { throw e; }
+    }
+    var after = await ghGet('products.js');
+    state.sha = after.sha;
+  }
+
+  /* ---------- الصور ---------- */
+  function shortHash(str){
+    var h = 5381;
+    for (var i = 0; i < str.length; i++) h = ((h * 33) ^ str.charCodeAt(i)) >>> 0;
+    return h.toString(36);
+  }
+  function readAsDataURL(file){
+    return new Promise(function(res, rej){
+      var fr = new FileReader();
+      fr.onload = function(){ res(fr.result); };
+      fr.onerror = function(){ rej(new Error('read')); };
+      fr.readAsDataURL(file);
+    });
+  }
+  function loadImage(src){
+    return new Promise(function(res, rej){
+      var img = new Image();
+      img.onload = function(){ res(img); };
+      img.onerror = function(){ rej(new Error('img')); };
+      img.src = src;
+    });
+  }
+  async function fileToCompressed(file, maxSide){
+    var dataUrl = await readAsDataURL(file);
+    var img = await loadImage(dataUrl);
+    var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+    var scale = Math.min(1, maxSide / Math.max(w, h));
+    var cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+    var c = document.createElement('canvas');
+    c.width = cw; c.height = ch;
+    var ctx = c.getContext('2d');
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cw, ch);
+    ctx.drawImage(img, 0, 0, cw, ch);
+    var out = c.toDataURL('image/webp', 0.82);
+    var ext = 'webp';
+    if (out.indexOf('data:image/webp') !== 0) { out = c.toDataURL('image/jpeg', 0.85); ext = 'jpg'; }
+    return { dataUrl: out, ext: ext, base64: out.split(',')[1] };
+  }
+  async function uploadImage(file, productId, slot){
+    var small = await fileToCompressed(file, 1400);
+    var name = 'images/p' + productId + '-' + slot + '-' + shortHash(small.base64.slice(0, 4000)) + '.' + small.ext;
+    var existing = await ghGet(name);
+    if (!existing) {
+      await ghPut(name, small.base64, 'ZiA admin: صورة ' + name, null);
+    }
+    return name;
+  }
+
+  /* ---------- صفحة المشاركة ---------- */
+  function productPageHtml(p){
+    var base = 'https://' + OWNER + '.github.io/' + REPO + '/';
+    var img = (p.images || []).filter(Boolean)[0] || 'share-cover.jpg';
+    if (img.indexOf('http') !== 0) img = base + img;
+    var title = (p.name || 'ZiA') + ' - ' + p.price + ' جنيه | ZiA';
+    var desc = (p.desc || p.name || '') + ' - ' + p.price + ' جنيه. الدفع عند الاستلام والتوصيل لكل المحافظات.';
+    return '<!doctype html>\n<html lang="ar" dir="rtl">\n<head>\n<meta charset="utf-8">\n'
+      + '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+      + '<title>' + esc(title) + '</title>\n'
+      + '<meta name="description" content="' + esc(p.desc || p.name || '') + '">\n'
+      + '<link rel="canonical" href="' + base + '#product-' + p.id + '">\n'
+      + '<meta property="og:type" content="product">\n'
+      + '<meta property="og:site_name" content="ZiA">\n'
+      + '<meta property="og:title" content="' + esc(title) + '">\n'
+      + '<meta property="og:description" content="' + esc(desc) + '">\n'
+      + '<meta property="og:url" content="' + base + 'product-' + p.id + '.html">\n'
+      + '<meta property="og:image" content="' + esc(img) + '">\n'
+      + '<meta property="og:locale" content="ar_EG">\n'
+      + '<meta property="product:price:amount" content="' + esc(p.price) + '">\n'
+      + '<meta property="product:price:currency" content="EGP">\n'
+      + '<meta name="twitter:card" content="summary_large_image">\n'
+      + '<meta name="twitter:title" content="' + esc(title) + '">\n'
+      + '<meta name="twitter:image" content="' + esc(img) + '">\n'
+      + '<meta http-equiv="refresh" content="1;url=./#product-' + p.id + '">\n'
+      + '<script>location.replace("./#product-' + p.id + '")<\/script>\n'
+      + '</head>\n<body style="margin:0;font-family:Arial,Tahoma,sans-serif;background:#fff;color:#172331">\n'
+      + '<div style="max-width:560px;margin:60px auto;padding:0 20px;text-align:center">\n'
+      + '<div style="font-size:34px;font-weight:900;direction:ltr;letter-spacing:-2px">Zi<span style="color:#315f91">A</span></div>\n'
+      + '<h1 style="font-size:22px;margin:18px 0 6px">' + esc(p.name) + '</h1>\n'
+      + '<p style="color:#315f91;font-weight:bold;margin:0 0 6px">' + esc(p.price) + ' جنيه</p>\n'
+      + '<p style="color:#68798a;font-size:14px">' + esc(p.desc || '') + '</p>\n'
+      + '<p><a href="./#product-' + p.id + '" style="display:inline-block;background:#315f91;color:#fff;text-decoration:none;padding:12px 22px;border-radius:10px;font-weight:bold">افتح المنتج في الموقع</a></p>\n'
+      + '</div>\n</body>\n</html>\n';
+  }
+  async function ensureProductPage(p){
+    var path = 'product-' + p.id + '.html';
+    var existing = await ghGet(path);
+    if (existing) return false;
+    await ghPutText(path, productPageHtml(p), 'ZiA admin: صفحة مشاركة للمنتج ' + p.id, null);
+    return true;
+  }
+
+  /* ---------- شاشات ---------- */
+  function setupScreen(msg){
+    app.innerHTML =
+      '<h1>إعداد اللوحة</h1>'
+      + '<p class="sub">مرة واحدة بس: الصق الكود اللي جبته من الرابط، واختار كلمة سر تدخل بيها بعد كده.</p>'
+      + '<div class="card">'
+      +   '<div class="field"><label>الكود (Token)</label>'
+      +     '<textarea id="tok" placeholder="github_pat_..." style="direction:ltr;text-align:left;min-height:80px"></textarea></div>'
+      +   '<div class="field"><label>كلمة السر</label><input class="input" id="pw1" type="password" autocomplete="new-password" placeholder="٤ حروف على الأقل"></div>'
+      +   '<div class="field"><label>كلمة السر تاني</label><input class="input" id="pw2" type="password" autocomplete="new-password"></div>'
+      +   '<button type="button" class="btn" id="setupBtn" style="width:100%">حفظ وفتح اللوحة</button>'
+      +   '<p class="err" id="setupErr" style="display:none"></p>'
+      + '</div>'
+      + '<p class="note">الكود محفوظ مشفّر على الجهاز ده بس. لو نسيت كلمة السر، اللوحة هتطلب الكود من جديد.</p>';
+
+    el('setupBtn').onclick = async function(){
+      var tok = el('tok').value.trim();
+      var pw1 = el('pw1').value, pw2 = el('pw2').value;
+      var err = el('setupErr');
+      function fail(m){ err.textContent = m; err.style.display = 'block'; }
+      err.style.display = 'none';
+      if (!/^[A-Za-z0-9_]+$/.test(tok) || tok.length < 20) return fail('الكود شكله مش مظبوط. انسخه كله من الرابط.');
+      if (pw1.length < 4) return fail('كلمة السر لازم ٤ حروف على الأقل.');
+      if (pw1 !== pw2) return fail('كلمتين السر مش زي بعض.');
+      var btn = el('setupBtn');
+      btn.disabled = true; btn.textContent = 'بيتحقق…';
+      state.token = tok;
+      try {
+        await loadProducts();
+        lsSet(KEY_STORE, await lockToken(tok, pw1));
+        ssSet(KEY_SESS, tok);
+        panel();
+      } catch (e) {
+        btn.disabled = false; btn.textContent = 'حفظ وفتح اللوحة';
+        fail(e.code === 'auth' ? 'الكود مش مقبول على المستودع. اتأكد إنه متسجل لـ zia-store/zia-store.' : 'مش قادرين نوصل لـ GitHub دلوقتي. جرّب تاني.');
+      }
+    };
+  }
+
+  function loginScreen(msg){
+    app.innerHTML =
+      '<h1>لوحة إدارة ZiA</h1>'
+      + '<p class="sub">ادخل بكلمة السر بتاعتك. الجلسة بتفضل مفتوحة على الجهاز ده لحد ما تقفل الصفحة.</p>'
+      + '<div class="card">'
+      +   '<div class="field"><label>كلمة السر</label><input class="input" id="pw" type="password" autocomplete="current-password" style="direction:ltr;text-align:right"></div>'
+      +   '<button type="button" class="btn" id="loginBtn" style="width:100%">دخول</button>'
+      +   '<p class="err" id="loginErr" style="' + (msg ? '' : 'display:none;') + '">' + esc(msg || '') + '</p>'
+      + '</div>'
+      + '<p class="note"><a href="#" id="resetLink">نسيت كلمة السر</a></p>';
+
+    function submit(){
+      var pw = el('pw').value, err = el('loginErr'), btn = el('loginBtn');
+      if (!pw) { err.textContent = 'اكتب كلمة السر'; err.style.display = 'block'; return; }
+      btn.disabled = true; btn.textContent = 'بيدخل…';
+      unlockToken(lsGet(KEY_STORE), pw).then(function(tok){
+        state.token = tok;
+        return loadProducts();
+      }).then(function(){
+        ssSet(KEY_SESS, state.token);
+        panel();
+      }).catch(function(e){
+        btn.disabled = false; btn.textContent = 'دخول';
+        err.style.display = 'block';
+        err.textContent = e.code === 'auth' ? 'الصلاحية خلصت. محتاج كود جديد.' : 'كلمة السر غلط.';
+      });
+    }
+    el('loginBtn').onclick = submit;
+    el('pw').onkeydown = function(ev){ if (ev.key === 'Enter') submit(); };
+    el('resetLink').onclick = function(ev){
+      ev.preventDefault();
+      if (confirm('هتمسح كلمة السر من الجهاز وتحتاج الكود تاني. تكمل؟')) { lsDel(KEY_STORE); ssDel(KEY_SESS); setupScreen(''); }
+    };
+  }
+
+  function productsList(){
+    var head = '<div class="row" style="margin-bottom:10px">'
+      + '<div><b>' + state.products.length + ' منتج</b><div class="note">الظاهر على الموقع: ' + state.products.filter(function(p){ return !p.hidden; }).length + '</div></div>'
+      + '<div class="sp" style="flex:1"></div>'
+      + '<button type="button" class="btn sm" id="newBtn">+ منتج جديد</button>'
+      + '</div>';
+    var cards = state.products.map(function(p, i){
+      var img = (p.images || []).filter(Boolean)[0] || '';
+      return '<div class="card"><div class="pcard">'
+        + '<div class="pthumb">' + (img ? '<img src="' + esc(img) + '" alt="">' : 'ZiA') + '</div>'
+        + '<div><div class="pname">' + esc(p.name) + (p.hidden ? '<span class="badge off">مخفي</span>' : '') + '</div>'
+        + '<div class="pmeta">' + esc(p.price) + ' جنيه · ' + (p.sizes || []).join(' / ') + '</div>'
+        + '<div class="pmeta">' + esc((p.colors || []).map(function(c){ return c.name; }).join(' · ')) + '</div></div>'
+        + '</div><div class="actions">'
+        +   '<button type="button" class="btn sm" data-edit="' + i + '">تعديل</button>'
+        +   '<button type="button" class="btn ghost sm" data-hide="' + i + '">' + (p.hidden ? 'إظهار' : 'إخفاء') + '</button>'
+        +   '<button type="button" class="btn ghost sm" data-up="' + i + '"' + (i === 0 ? ' disabled' : '') + '>↑ فوق</button>'
+        +   '<button type="button" class="btn ghost sm" data-down="' + i + '"' + (i === state.products.length - 1 ? ' disabled' : '') + '>↓ تحت</button>'
+        +   '<button type="button" class="btn danger sm" data-del="' + i + '">حذف</button>'
+        + '</div></div>';
+    }).join('');
+    app.innerHTML = head + (cards || '<div class="card center">مفيش منتجات. ابدأ بمنتج جديد.</div>')
+      + '<p class="note">بعد الحفظ الموقع بياخد دقيقة تقريبًا لحد ما يتحدّث. اعمل ريفريش للصفحة بعدها.</p>';
+
+    el('newBtn').onclick = function(){ editScreen(null); };
+    app.querySelectorAll('[data-edit]').forEach(function(b){ b.onclick = function(){ editScreen(Number(b.dataset.edit)); }; });
+    app.querySelectorAll('[data-hide]').forEach(function(b){ b.onclick = function(){ toggleHidden(Number(b.dataset.hide)); }; });
+    app.querySelectorAll('[data-up]').forEach(function(b){ b.onclick = function(){ move(Number(b.dataset.up), -1); }; });
+    app.querySelectorAll('[data-down]').forEach(function(b){ b.onclick = function(){ move(Number(b.dataset.down), 1); }; });
+    app.querySelectorAll('[data-del]').forEach(function(b){ b.onclick = function(){ removeProduct(Number(b.dataset.del)); }; });
+  }
+
+  function busy(msg){
+    app.innerHTML = '<div class="card center">' + esc(msg) + '</div>';
+  }
+
+  async function toggleHidden(i){
+    var p = state.products[i];
+    p.hidden = !p.hidden;
+    if (!p.hidden) delete p.hidden;
+    busy('بيتحفظ…');
+    try { await saveProducts('ZiA admin: ' + (p.hidden ? 'إخفاء' : 'إظهار') + ' ' + p.name); panel(); }
+    catch (e) { handleSaveError(e); }
+  }
+  async function move(i, dir){
+    var j = i + dir;
+    if (j < 0 || j >= state.products.length) return;
+    var arr = state.products;
+    var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+    busy('بيتحفظ…');
+    try { await saveProducts('ZiA admin: ترتيب المنتجات'); panel(); }
+    catch (e) { handleSaveError(e); }
+  }
+  async function removeProduct(i){
+    var p = state.products[i];
+    if (!confirm('تحذف «' + p.name + '» من الموقع؟')) return;
+    state.products.splice(i, 1);
+    busy('بيتحفظ…');
+    try { await saveProducts('ZiA admin: حذف ' + p.name); panel(); }
+    catch (e) { handleSaveError(e); }
+  }
+  function handleSaveError(e){
+    if (e.code === 'auth') {
+      ssDel(KEY_SESS); lsDel(KEY_STORE);
+      setupScreen('الصلاحية خلصت. محتاج كود جديد.');
+    } else {
+      app.innerHTML = '<div class="card"><p class="err">مش قادرين نحفظ دلوقتي. جرّب تاني.</p>'
+        + '<button type="button" class="btn" id="backBtn" style="width:100%">رجوع</button></div>';
+      el('backBtn').onclick = panel;
+    }
+  }
+
+  /* ---------- شاشة التعديل ---------- */
+  var draft = null;
+
+  function editScreen(index){
+    if (index == null) {
+      var nextId = state.products.reduce(function(m, p){ return Math.max(m, Number(p.id) || 0); }, 0) + 1;
+      draft = { id: nextId, name: '', price: 800, tag: 'جديد', desc: '', sizes: DEFAULT_SIZES.slice(), colors: [{ name: '', hex: '#1b1f26' }], images: [] };
+      draft._isNew = true;
+    } else {
+      draft = JSON.parse(JSON.stringify(state.products[index]));
+      draft._isNew = false;
+    }
+    renderEdit();
+  }
+
+  function renderEdit(){
+    var d = draft;
+    var sizes = DEFAULT_SIZES.slice();
+    (d.sizes || []).forEach(function(s){ if (sizes.indexOf(s) === -1) sizes.push(s); });
+
+    app.innerHTML =
+      '<h1>' + (d._isNew ? 'منتج جديد' : 'تعديل المنتج') + '</h1>'
+      + '<p class="sub">أي تغيير بيتحفظ على الموقع نفسه.</p>'
+
+      + '<div class="card">'
+      +   '<div class="field"><label>اسم المنتج</label><input class="input" id="fName" value="' + esc(d.name) + '" placeholder="ZiA Black Hoodie"></div>'
+      +   '<div class="row">'
+      +     '<div class="field" style="flex:1"><label>السعر (جنيه)</label><input class="input" id="fPrice" type="number" inputmode="numeric" min="0" step="1" value="' + esc(d.price) + '"></div>'
+      +     '<div class="field" style="flex:1"><label>الشارة</label><input class="input" id="fTag" value="' + esc(d.tag || '') + '" placeholder="جديد"></div>'
+      +   '</div>'
+      +   '<div class="field"><label>الوصف</label><textarea id="fDesc" placeholder="هودي أسود بشعار ZiA">' + esc(d.desc || '') + '</textarea></div>'
+      + '</div>'
+
+      + '<div class="card">'
+      +   '<label style="font-weight:700;font-size:13px">المقاسات</label>'
+      +   '<div class="chips" id="sizeChips" style="margin-top:6px">'
+      +     sizes.map(function(s){ return '<button type="button" class="chip ' + ((d.sizes || []).indexOf(s) > -1 ? 'on' : '') + '" data-size="' + esc(s) + '">' + esc(s) + '</button>'; }).join('')
+      +   '</div>'
+      + '</div>'
+
+      + '<div class="card">'
+      +   '<label style="font-weight:700;font-size:13px">الألوان</label>'
+      +   '<div id="colorRows" style="margin-top:8px"></div>'
+      +   '<button type="button" class="btn ghost sm" id="addColor">+ لون</button>'
+      + '</div>'
+
+      + '<div class="card">'
+      +   '<label style="font-weight:700;font-size:13px">الصور</label>'
+      +   '<p class="note">صور من موبايلك. هتتصغّر لوحدها قبل الرفع.</p>'
+      +   '<div class="imggrid" id="imgGrid" style="margin-top:8px"></div>'
+      + '</div>';
+
+    el('sizeChips').querySelectorAll('[data-size]').forEach(function(b){
+      b.onclick = function(){
+        var s = b.dataset.size;
+        d.sizes = d.sizes || [];
+        var at = d.sizes.indexOf(s);
+        if (at > -1) d.sizes.splice(at, 1); else d.sizes.push(s);
+        b.classList.toggle('on');
+      };
+    });
+
+    renderColorRows();
+    el('addColor').onclick = function(){ d.colors = d.colors || []; d.colors.push({ name: '', hex: '#1b1f26' }); renderColorRows(); };
+    renderImageSlots();
+
+    bar.classList.remove('hide');
+    logoutBtn.classList.add('hide');
+    saveBtn.disabled = false;
+    saveBtn.textContent = 'حفظ المنتج';
+    saveBtn.onclick = doSave;
+    cancelBtn.onclick = function(){ bar.classList.add('hide'); panel(); };
+  }
+
+  function renderColorRows(){
+    var box = el('colorRows');
+    box.innerHTML = (draft.colors || []).map(function(c, i){
+      return '<div class="colorrow">'
+        + '<input type="color" value="' + esc(c.hex || '#1b1f26') + '" data-chex="' + i + '">'
+        + '<input type="text" class="input" value="' + esc(c.name || '') + '" placeholder="اسم اللون (أسود)" data-cname="' + i + '">'
+        + '<button type="button" class="btn danger sm" data-cdel="' + i + '">✕</button>'
+        + '</div>';
+    }).join('');
+    box.querySelectorAll('[data-cname]').forEach(function(inp){ inp.oninput = function(){ draft.colors[Number(inp.dataset.cname)].name = inp.value; }; });
+    box.querySelectorAll('[data-chex]').forEach(function(inp){ inp.oninput = function(){ draft.colors[Number(inp.dataset.chex)].hex = inp.value; }; });
+    box.querySelectorAll('[data-cdel]').forEach(function(b){
+      b.onclick = function(){ draft.colors.splice(Number(b.dataset.cdel), 1); renderColorRows(); };
+    });
+  }
+
+  function renderImageSlots(){
+    var grid = el('imgGrid');
+    grid.innerHTML = SLOTS.map(function(label, i){
+      var url = (draft.images || [])[i] || '';
+      return '<div class="imgslot">'
+        + '<div class="prev">' + (url ? '<img src="' + esc(url) + '" alt="">' : '<span class="note">مفيش صورة</span>') + '</div>'
+        + '<div class="lbl">' + label + '</div>'
+        + '<input type="file" accept="image/*" id="file' + i + '" style="display:none">'
+        + '<div class="row" style="justify-content:center;margin-top:4px">'
+        +   '<button type="button" class="btn ghost sm" data-pick="' + i + '">صورة</button>'
+        +   (url ? '<button type="button" class="btn danger sm" data-rm="' + i + '">✕</button>' : '')
+        + '</div></div>';
+    }).join('');
+
+    grid.querySelectorAll('[data-pick]').forEach(function(b){
+      b.onclick = function(){ el('file' + b.dataset.pick).click(); };
+    });
+    grid.querySelectorAll('[data-rm]').forEach(function(b){
+      b.onclick = function(){ draft.images[Number(b.dataset.rm)] = ''; renderImageSlots(); };
+    });
+    SLOTS.forEach(function(_, i){
+      var input = el('file' + i);
+      if (!input) return;
+      input.onchange = async function(){
+        var f = input.files && input.files[0];
+        if (!f) return;
+        var slotName = ['front', 'back', 'side'][i];
+        busy('بنرفع الصورة…');
+        bar.classList.add('hide');
+        try {
+          var path = await uploadImage(f, draft.id, slotName);
+          draft.images = draft.images || [];
+          while (draft.images.length < 3) draft.images.push('');
+          draft.images[i] = path;
+          renderEdit();
+        } catch (e) {
+          if (e.code === 'auth') { handleSaveError(e); return; }
+          renderEdit();
+          alert('مش قادرين نرفع الصورة. جرّب تاني.');
+        }
+      };
+    });
+  }
+
+  async function doSave(){
+    var name = el('fName').value.trim();
+    var price = Number(el('fPrice').value);
+    var tag = el('fTag').value.trim();
+    var desc = el('fDesc').value.trim();
+    if (!name) { alert('اكتب اسم المنتج.'); return; }
+    if (!(price >= 0)) { alert('السعر مش مظبوط.'); return; }
+    if (!(draft.sizes || []).length) { alert('اختار مقاس واحد على الأقل.'); return; }
+    if (!(draft.colors || []).length) { alert('ضيف لون واحد على الأقل.'); return; }
+
+    var p = {
+      id: draft.id,
+      name: name,
+      price: price,
+      tag: tag || 'ZiA',
+      desc: desc,
+      sizes: draft.sizes.slice(),
+      colors: draft.colors.map(function(c){ return { name: c.name || '', hex: c.hex || '#1b1f26' }; }),
+      images: (draft.images || []).filter(Boolean)
+    };
+    if (draft.hidden) p.hidden = true;
+
+    saveBtn.disabled = true; saveBtn.textContent = 'بيتحفظ…';
+    try {
+      if (draft._isNew) state.products.push(p);
+      else {
+        var idx = state.products.findIndex(function(x){ return Number(x.id) === Number(p.id); });
+        if (idx === -1) state.products.push(p); else state.products[idx] = p;
+      }
+      await saveProducts('ZiA admin: ' + (draft._isNew ? 'منتج جديد ' : 'تعديل ') + p.name);
+      await ensureProductPage(p);
+      bar.classList.add('hide');
+      panel('اتحفظ ✔ الموقع بيتحدّث خلال دقيقة.');
+    } catch (e) {
+      saveBtn.disabled = false; saveBtn.textContent = 'حفظ المنتج';
+      handleSaveError(e);
+    }
+  }
+
+  function panel(flash){
+    bar.classList.add('hide');
+    logoutBtn.classList.remove('hide');
+    logoutBtn.onclick = function(){
+      ssDel(KEY_SESS);
+      loginScreen('');
+    };
+    app.innerHTML = '';
+    productsList();
+    if (flash) app.insertAdjacentHTML('afterbegin', '<p class="ok" style="margin:0 0 10px">' + esc(flash) + '</p>');
+  }
+
+  /* ---------- بداية ---------- */
+  var saved = lsGet(KEY_STORE);
+  var sess = ssGet(KEY_SESS);
+  if (sess) {
+    state.token = sess;
+    loadProducts().then(panel).catch(function(e){
+      if (e.code === 'auth') { ssDel(KEY_SESS); lsDel(KEY_STORE); setupScreen('الصلاحية خلصت. محتاج كود جديد.'); }
+      else { loginScreen(''); }
+    });
+  } else if (saved) {
+    loginScreen('');
+  } else {
+    setupScreen('');
+  }
+})();
+</script>
+</body>
+</html>

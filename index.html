@@ -178,7 +178,7 @@ const ZIA_SHIPPING = {
 const CART_KEY='zia_cart_v1', GOV_KEY='zia_gov_v1';
 let selectedGov='';
 
-const products=window.ZIA_PRODUCTS || [];
+const products=(window.ZIA_PRODUCTS||[]).filter(p=>!p.hidden);
 let selectedProduct=null,selectedSize='M',selectedColor=0,detailQty=1,cart=[];
 const $=id=>document.getElementById(id);
 function hoodieArt(index=0,variant=0,large=false,product=null){const pics=product&&Array.isArray(product.images)?product.images.filter(Boolean):[];const url=pics.length?pics[variant%pics.length]:'';if(url)return `<img src="${url}" alt="${product.name||'هودي ZiA'}" style="width:100%;height:100%;object-fit:contain;background:#f7fbff" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="hoodie-placeholder" style="display:none;width:${large?'78%':'90%'};height:95%;min-height:0;border:0;background:transparent;box-shadow:none;border-radius:0"><div class="hoodie-mark">Zi<span>A</span></div></div>`;const filters=['','brightness(1.6) saturate(.3)','hue-rotate(15deg) saturate(1.5)'];return `<div class="hoodie-placeholder" style="width:${large?'78%':'90%'};height:95%;min-height:0;border:0;background:transparent;box-shadow:none;border-radius:0;filter:${filters[(index+variant)%3]}"><div class="hoodie-mark" style="font-size:${large?'32px':'19px'}">Zi<span>A</span></div></div>`}
