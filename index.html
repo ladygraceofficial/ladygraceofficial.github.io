@@ -251,21 +251,24 @@ ${lines}
 الإجمالي: ${total} جنيه
 ملاحظات: ${notes||'لا يوجد'}`;window.open('https://wa.me/201024178623?text='+encodeURIComponent(message),'_blank')});
 function shareProduct(){if(!selectedProduct)return;const base=new URL('.',location.href);const url=new URL('product-'+selectedProduct.id+'.html',base).href;const title=selectedProduct.name+' — '+selectedProduct.price+' جنيه';if(navigator.share){navigator.share({title,text:title,url}).catch(()=>{})}else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(()=>alert('تم نسخ لينك المنتج، ابعته على واتساب.'),()=>alert(url))}else{alert(url)}}
-/* عدّاد الزوار: يسجل كل مرة يتم فيها فتح الموقع */
+/* عدّاد الزوار: عدّاد abacus.jasoncameron.dev — يتسجل الزائر مرة واحدة لكل جهاز */
 function initVisitCounter(){
   const box=$('visitCount'),num=$('visitCountNum');
   if(!box||!num)return;
-  const API='https://abacus.jasoncameron.dev/',NS='zia-store-eg',KEY='site-visits';
+  const API='https://abacus.jasoncameron.dev/',NS='zia-store-eg',KEY='site-visits',SEEN='zia_visit_v1';
+  let seen=false;
+  try{seen=localStorage.getItem(SEEN)==='1'}catch(e){}
   const opts={cache:'no-store'};
   let timer=null;
   if(typeof AbortController!=='undefined'){const ctrl=new AbortController();opts.signal=ctrl.signal;timer=setTimeout(()=>ctrl.abort(),7000)}
-  fetch(API+'hit/'+NS+'/'+KEY,opts)
+  fetch(API+(seen?'get/':'hit/')+NS+'/'+KEY,opts)
     .then(r=>r.ok?r.json():Promise.reject(new Error('HTTP '+r.status)))
     .then(d=>{
       const v=Number(d&&d.value);
       if(!isFinite(v)||v<=0)return;
       num.textContent=v.toLocaleString('en-US');
       num.hidden=false;
+      if(!seen){try{localStorage.setItem(SEEN,'1')}catch(e){}}
     })
     .catch(()=>{})
     .then(()=>{if(timer)clearTimeout(timer)});
