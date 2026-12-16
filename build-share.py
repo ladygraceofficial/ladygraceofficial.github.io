@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Builds the WhatsApp/social share previews for the ZiA store.
+"""Builds the WhatsApp/social share previews for the Lady Grace store.
 
 Outputs (all at the repo root, so they can also be uploaded through GitHub's
 web upload page without recreating folders):
@@ -18,7 +18,7 @@ import io, json, os, subprocess
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-SITE = 'https://zia-store.github.io/zia-store/'
+SITE = 'https://lady-grace.github.io/'
 W, H = 1200, 630
 
 F_REG = os.path.join(ROOT, 'fonts/cairo-1.ttf')
@@ -148,7 +148,7 @@ def card(product=None, out=None):
         wordmark(d, right, 104)
         d.line([(690, 266), (right, 266)], fill=LINE, width=2)
         tracked(d, right, 280, 'PREMIUM HOODIES', font(F_BOLD, 22), MUTED, 6)
-        name = product.get('name') or 'ZiA Hoodie'
+        name = product.get('name') or 'Lady Grace Hoodie'
         fname = font(F_BOLD, 54)
         while d.textlength(name, font=fname) > 500 and fname.size > 32:
             fname = font(F_BOLD, fname.size - 2)
@@ -161,13 +161,13 @@ def card(product=None, out=None):
 
 def page(product, out):
     pid = product['id']
-    name = product.get('name') or 'ZiA Hoodie'
+    name = product.get('name') or 'Lady Grace Hoodie'
     price = int(product.get('price') or 0)
-    desc = product.get('desc') or 'هودي ZiA بتصميم عصري وخامة مريحة.'
+    desc = product.get('desc') or 'هودي Lady Grace بتصميم عصري وخامة مريحة.'
     url = '%sproduct-%d.html' % (SITE, pid)
     img_url = '%sshare-product-%d.jpg' % (SITE, pid)
     target = './#product-%d' % pid
-    title = '%s - %d جنيه | ZiA' % (name, price)
+    title = '%s - %d جنيه | Lady Grace' % (name, price)
     html = '''<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -177,7 +177,7 @@ def page(product, out):
 <meta name="description" content="%(desc)s">
 <link rel="canonical" href="%(canonical)s">
 <meta property="og:type" content="product">
-<meta property="og:site_name" content="ZiA">
+<meta property="og:site_name" content="Lady Grace">
 <meta property="og:title" content="%(title)s">
 <meta property="og:description" content="%(desc)s - %(price)d جنيه. الدفع عند الاستلام والتوصيل لكل المحافظات.">
 <meta property="og:url" content="%(url)s">
@@ -194,13 +194,13 @@ def page(product, out):
 <meta http-equiv="refresh" content="1;url=%(target)s">
 <script>location.replace(%(target_js)s)</script>
 </head>
-<body style="margin:0;font-family:Arial,Tahoma,sans-serif;background:#fff;color:#172331">
+<body style="margin:0;font-family:Arial,Tahoma,sans-serif;background:#0b0a09;color:#f4eee2">
 <div style="max-width:560px;margin:60px auto;padding:0 20px;text-align:center">
-  <div style="font-size:34px;font-weight:900;direction:ltr;letter-spacing:-2px">Zi<span style="color:#315f91">A</span></div>
+  <div style="font-size:34px;font-weight:900;direction:ltr;letter-spacing:-2px">Lady Grace</div>
   <h1 style="font-size:22px;margin:18px 0 6px">%(name)s</h1>
-  <p style="color:#315f91;font-weight:bold;margin:0 0 6px">%(price)d جنيه</p>
-  <p style="color:#68798a;font-size:14px">%(desc)s</p>
-  <p><a href="%(target)s" style="display:inline-block;background:#315f91;color:#fff;text-decoration:none;padding:12px 22px;border-radius:10px;font-weight:bold">افتح المنتج في الموقع</a></p>
+  <p style="color:#c9a227;font-weight:bold;margin:0 0 6px">%(price)d جنيه</p>
+  <p style="color:#a2947c;font-size:14px">%(desc)s</p>
+  <p><a href="%(target)s" style="display:inline-block;background:#c9a227;color:#1b1608;text-decoration:none;padding:12px 22px;border-radius:10px;font-weight:bold">افتح المنتج في الموقع</a></p>
 </div>
 </body>
 </html>

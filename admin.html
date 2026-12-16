@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<title>إدارة المتجر — ZiA</title>
+<title>إدارة المتجر — Lady Grace</title>
 <style>
 :root{--blue:#315f91;--navy:#172331;--line:#dbe6f1;--muted:#68798a;--bg:#f6faff}
 *{box-sizing:border-box}
@@ -61,7 +61,7 @@ textarea{min-height:70px;resize:vertical}
 <body>
 
 <header>
-  <div class="brand">Zi<span>A</span></div>
+  <div class="brand">Lady <span>Grace</span></div>
   <div class="sp"></div>
   <a href="./" class="btn ghost sm" target="_blank" rel="noopener">شوف الموقع</a>
   <button type="button" class="btn ghost sm hide" id="logoutBtn">خروج</button>
@@ -80,7 +80,7 @@ textarea{min-height:70px;resize:vertical}
 (function(){
   'use strict';
 
-  var OWNER = 'zia-store', REPO = 'zia-store', BRANCH = 'main';
+  var OWNER = 'lady-grace', REPO = 'lady-grace.github.io', BRANCH = 'main';
   var API = 'https://api.github.com/repos/' + OWNER + '/' + REPO + '/contents/';
   var KEY_STORE = 'zia_admin_v2';       // مشفّر: التوكن مقفول بكلمة السر
   var KEY_SESS  = 'zia_admin_sess_v2';  // جلسة الصفحة الحالية (توكن مفكوك)
@@ -191,7 +191,7 @@ textarea{min-height:70px;resize:vertical}
     return Array.isArray(list) ? list : [];
   }
   function productsFileText(list){
-    var head = '/*\n ZiA — ملف المنتجات.\n الملف ده بيتكتب من صفحة الإدارة admin.html. لو عدّلت فيه بإيدك برضه شغّال.\n hidden:true معناها المنتج مخفي من الموقع.\n*/\n';
+    var head = '/*\n Lady Grace — ملف المنتجات.\n الملف ده بيتكتب من صفحة الإدارة admin.html. لو عدّلت فيه بإيدك برضه شغّال.\n hidden:true معناها المنتج مخفي من الموقع.\n*/\n';
     return head + 'window.ZIA_PRODUCTS = ' + JSON.stringify(list, null, 2) + ';\n';
   }
   async function loadProducts(){
@@ -259,17 +259,17 @@ textarea{min-height:70px;resize:vertical}
     var name = 'images/p' + productId + '-' + slot + '-' + shortHash(small.base64.slice(0, 4000)) + '.' + small.ext;
     var existing = await ghGet(name);
     if (!existing) {
-      await ghPut(name, small.base64, 'ZiA admin: صورة ' + name, null);
+      await ghPut(name, small.base64, 'Lady Grace admin: صورة ' + name, null);
     }
     return name;
   }
 
   /* ---------- صفحة المشاركة ---------- */
   function productPageHtml(p){
-    var base = 'https://' + OWNER + '.github.io/' + REPO + '/';
+    var base = (REPO === OWNER + '.github.io') ? ('https://' + OWNER + '.github.io/') : ('https://' + OWNER + '.github.io/' + REPO + '/');
     var img = (p.images || []).filter(Boolean)[0] || 'share-cover.jpg';
     if (img.indexOf('http') !== 0) img = base + img;
-    var title = (p.name || 'ZiA') + ' - ' + p.price + ' جنيه | ZiA';
+    var title = (p.name || 'Lady Grace') + ' - ' + p.price + ' جنيه | Lady Grace';
     var desc = (p.desc || p.name || '') + ' - ' + p.price + ' جنيه. الدفع عند الاستلام والتوصيل لكل المحافظات.';
     return '<!doctype html>\n<html lang="ar" dir="rtl">\n<head>\n<meta charset="utf-8">\n'
       + '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
@@ -277,7 +277,7 @@ textarea{min-height:70px;resize:vertical}
       + '<meta name="description" content="' + esc(p.desc || p.name || '') + '">\n'
       + '<link rel="canonical" href="' + base + '#product-' + p.id + '">\n'
       + '<meta property="og:type" content="product">\n'
-      + '<meta property="og:site_name" content="ZiA">\n'
+      + '<meta property="og:site_name" content="Lady Grace">\n'
       + '<meta property="og:title" content="' + esc(title) + '">\n'
       + '<meta property="og:description" content="' + esc(desc) + '">\n'
       + '<meta property="og:url" content="' + base + 'product-' + p.id + '.html">\n'
@@ -290,20 +290,20 @@ textarea{min-height:70px;resize:vertical}
       + '<meta name="twitter:image" content="' + esc(img) + '">\n'
       + '<meta http-equiv="refresh" content="1;url=./#product-' + p.id + '">\n'
       + '<script>location.replace("./#product-' + p.id + '")<\/script>\n'
-      + '</head>\n<body style="margin:0;font-family:Arial,Tahoma,sans-serif;background:#fff;color:#172331">\n'
+      + '</head>\n<body style="margin:0;font-family:Arial,Tahoma,sans-serif;background:#0b0a09;color:#f4eee2">\n'
       + '<div style="max-width:560px;margin:60px auto;padding:0 20px;text-align:center">\n'
-      + '<div style="font-size:34px;font-weight:900;direction:ltr;letter-spacing:-2px">Zi<span style="color:#315f91">A</span></div>\n'
+      + '<div style="font-size:34px;font-weight:900;direction:ltr;letter-spacing:-2px">Lady Grace</div>\n'
       + '<h1 style="font-size:22px;margin:18px 0 6px">' + esc(p.name) + '</h1>\n'
-      + '<p style="color:#315f91;font-weight:bold;margin:0 0 6px">' + esc(p.price) + ' جنيه</p>\n'
-      + '<p style="color:#68798a;font-size:14px">' + esc(p.desc || '') + '</p>\n'
-      + '<p><a href="./#product-' + p.id + '" style="display:inline-block;background:#315f91;color:#fff;text-decoration:none;padding:12px 22px;border-radius:10px;font-weight:bold">افتح المنتج في الموقع</a></p>\n'
+      + '<p style="color:#c9a227;font-weight:bold;margin:0 0 6px">' + esc(p.price) + ' جنيه</p>\n'
+      + '<p style="color:#a2947c;font-size:14px">' + esc(p.desc || '') + '</p>\n'
+      + '<p><a href="./#product-' + p.id + '" style="display:inline-block;background:#c9a227;color:#1b1608;text-decoration:none;padding:12px 22px;border-radius:10px;font-weight:bold">افتح المنتج في الموقع</a></p>\n'
       + '</div>\n</body>\n</html>\n';
   }
   async function ensureProductPage(p){
     var path = 'product-' + p.id + '.html';
     var existing = await ghGet(path);
     if (existing) return false;
-    await ghPutText(path, productPageHtml(p), 'ZiA admin: صفحة مشاركة للمنتج ' + p.id, null);
+    await ghPutText(path, productPageHtml(p), 'Lady Grace admin: صفحة مشاركة للمنتج ' + p.id, null);
     return true;
   }
 
@@ -344,7 +344,7 @@ textarea{min-height:70px;resize:vertical}
       });
       if (r.status === 401) return 'GitHub رفض الكود (401) — غالبًا الكود اتلغى أو انتهت صلاحيته. محتاج كود جديد.';
       if (r.status === 403) return 'GitHub رفض الكود (403) — ممكن يكون اتحظر أو خلصت محاولاته. استنى شوية وجرّب تاني.';
-      if (r.status === 404) return 'الكود مش شايف المستودع zia-store/zia-store. لازم الكود يكون متسجل على المستودع ده بالذات.';
+      if (r.status === 404) return 'الكود مش شايف المستودع ' + OWNER + '/' + REPO + '. لازم الكود يكون متسجل على المستودع ده بالذات.';
       if (!r.ok) return 'GitHub رجّع خطأ ' + r.status + '. جرّب تاني بعد شوية.';
       var d = await r.json();
       var p = (d && d.permissions) || {};
@@ -400,7 +400,7 @@ textarea{min-height:70px;resize:vertical}
 
   function loginScreen(msg){
     app.innerHTML =
-      '<h1>لوحة إدارة ZiA</h1>'
+      '<h1>لوحة إدارة Lady Grace</h1>'
       + '<p class="sub">ادخل بكلمة السر بتاعتك. الجلسة بتفضل مفتوحة على الجهاز ده لحد ما تقفل الصفحة.</p>'
       + '<div class="card">'
       +   '<div class="field"><label>كلمة السر</label><input class="input" id="pw" type="password" autocomplete="current-password" style="direction:ltr;text-align:right"></div>'
@@ -443,7 +443,7 @@ textarea{min-height:70px;resize:vertical}
     var cards = state.products.map(function(p, i){
       var img = (p.images || []).filter(Boolean)[0] || '';
       return '<div class="card"><div class="pcard">'
-        + '<div class="pthumb">' + (img ? '<img src="' + esc(img) + '" alt="">' : 'ZiA') + '</div>'
+        + '<div class="pthumb">' + (img ? '<img src="' + esc(img) + '" alt="">' : 'Lady Grace') + '</div>'
         + '<div><div class="pname">' + esc(p.name) + (p.hidden ? '<span class="badge off">مخفي</span>' : '') + '</div>'
         + '<div class="pmeta">' + esc(p.price) + ' جنيه · ' + (p.sizes || []).join(' / ') + '</div>'
         + '<div class="pmeta">' + esc((p.colors || []).map(function(c){ return c.name; }).join(' · ')) + '</div></div>'
@@ -475,7 +475,7 @@ textarea{min-height:70px;resize:vertical}
     p.hidden = !p.hidden;
     if (!p.hidden) delete p.hidden;
     busy('بيتحفظ…');
-    try { await saveProducts('ZiA admin: ' + (p.hidden ? 'إخفاء' : 'إظهار') + ' ' + p.name); panel(); }
+    try { await saveProducts('Lady Grace admin: ' + (p.hidden ? 'إخفاء' : 'إظهار') + ' ' + p.name); panel(); }
     catch (e) { handleSaveError(e); }
   }
   async function move(i, dir){
@@ -484,7 +484,7 @@ textarea{min-height:70px;resize:vertical}
     var arr = state.products;
     var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
     busy('بيتحفظ…');
-    try { await saveProducts('ZiA admin: ترتيب المنتجات'); panel(); }
+    try { await saveProducts('Lady Grace admin: ترتيب المنتجات'); panel(); }
     catch (e) { handleSaveError(e); }
   }
   async function removeProduct(i){
@@ -492,7 +492,7 @@ textarea{min-height:70px;resize:vertical}
     if (!confirm('تحذف «' + p.name + '» من الموقع؟')) return;
     state.products.splice(i, 1);
     busy('بيتحفظ…');
-    try { await saveProducts('ZiA admin: حذف ' + p.name); panel(); }
+    try { await saveProducts('Lady Grace admin: حذف ' + p.name); panel(); }
     catch (e) { handleSaveError(e); }
   }
   function handleSaveError(e){
@@ -539,12 +539,12 @@ textarea{min-height:70px;resize:vertical}
       + '<p class="sub">أي تغيير بيتحفظ على الموقع نفسه.</p>'
 
       + '<div class="card">'
-      +   '<div class="field"><label>اسم المنتج</label><input class="input" id="fName" value="' + esc(d.name) + '" placeholder="ZiA Black Hoodie"></div>'
+      +   '<div class="field"><label>اسم المنتج</label><input class="input" id="fName" value="' + esc(d.name) + '" placeholder="Lady Grace Black Hoodie"></div>'
       +   '<div class="row">'
       +     '<div class="field" style="flex:1"><label>السعر (جنيه)</label><input class="input" id="fPrice" type="number" inputmode="numeric" min="0" step="1" value="' + esc(d.price) + '"></div>'
       +     '<div class="field" style="flex:1"><label>الشارة</label><input class="input" id="fTag" value="' + esc(d.tag || '') + '" placeholder="جديد"></div>'
       +   '</div>'
-      +   '<div class="field"><label>الوصف</label><textarea id="fDesc" placeholder="هودي أسود بشعار ZiA">' + esc(d.desc || '') + '</textarea></div>'
+      +   '<div class="field"><label>الوصف</label><textarea id="fDesc" placeholder="هودي أسود بشعار Lady Grace">' + esc(d.desc || '') + '</textarea></div>'
       +   '<div class="field"><label>نص صفحة المنتج</label><textarea id="fDetailDesc" placeholder="اكتب التفاصيل اللي تظهر داخل صفحة المنتج">' + esc(d.detailDesc || '') + '</textarea></div>'
       + '</div>'
 
@@ -666,7 +666,7 @@ textarea{min-height:70px;resize:vertical}
       id: draft.id,
       name: name,
       price: price,
-      tag: tag || 'ZiA',
+      tag: tag || 'Lady Grace',
       desc: desc,
       detailDesc: detailDesc,
       sizes: draft.sizes.slice(),
@@ -682,7 +682,7 @@ textarea{min-height:70px;resize:vertical}
         var idx = state.products.findIndex(function(x){ return Number(x.id) === Number(p.id); });
         if (idx === -1) state.products.push(p); else state.products[idx] = p;
       }
-      await saveProducts('ZiA admin: ' + (draft._isNew ? 'منتج جديد ' : 'تعديل ') + p.name);
+      await saveProducts('Lady Grace admin: ' + (draft._isNew ? 'منتج جديد ' : 'تعديل ') + p.name);
       await ensureProductPage(p);
       bar.classList.add('hide');
       panel('اتحفظ ✔ الموقع بيتحدّث خلال دقيقة.');
