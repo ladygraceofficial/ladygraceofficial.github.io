@@ -512,7 +512,7 @@ textarea{min-height:70px;resize:vertical}
   function editScreen(index){
     if (index == null) {
       var nextId = state.products.reduce(function(m, p){ return Math.max(m, Number(p.id) || 0); }, 0) + 1;
-      draft = { id: nextId, name: '', price: 800, tag: 'جديد', desc: '', sizes: DEFAULT_SIZES.slice(), colors: [{ name: '', hex: '#1b1f26' }], images: [] };
+      draft = { id: nextId, name: '', price: 800, tag: 'جديد', desc: '', detailDesc: '', sizes: DEFAULT_SIZES.slice(), colors: [{ name: '', hex: '#1b1f26' }], images: [] };
       draft._isNew = true;
     } else {
       draft = JSON.parse(JSON.stringify(state.products[index]));
@@ -526,6 +526,7 @@ textarea{min-height:70px;resize:vertical}
     if (el('fPrice')) draft.price = Number(el('fPrice').value) || 0;
     if (el('fTag')) draft.tag = el('fTag').value;
     if (el('fDesc')) draft.desc = el('fDesc').value;
+    if (el('fDetailDesc')) draft.detailDesc = el('fDetailDesc').value;
   }
 
   function renderEdit(){
@@ -544,6 +545,7 @@ textarea{min-height:70px;resize:vertical}
       +     '<div class="field" style="flex:1"><label>الشارة</label><input class="input" id="fTag" value="' + esc(d.tag || '') + '" placeholder="جديد"></div>'
       +   '</div>'
       +   '<div class="field"><label>الوصف</label><textarea id="fDesc" placeholder="هودي أسود بشعار ZiA">' + esc(d.desc || '') + '</textarea></div>'
+      +   '<div class="field"><label>نص صفحة المنتج</label><textarea id="fDetailDesc" placeholder="اكتب التفاصيل اللي تظهر داخل صفحة المنتج">' + esc(d.detailDesc || '') + '</textarea></div>'
       + '</div>'
 
       + '<div class="card">'
@@ -654,6 +656,7 @@ textarea{min-height:70px;resize:vertical}
     var price = Number(draft.price);
     var tag = (draft.tag || '').trim();
     var desc = (draft.desc || '').trim();
+    var detailDesc = (draft.detailDesc || '').trim();
     if (!name) { alert('اكتب اسم المنتج.'); return; }
     if (!(price >= 0)) { alert('السعر مش مظبوط.'); return; }
     if (!(draft.sizes || []).length) { alert('اختار مقاس واحد على الأقل.'); return; }
@@ -665,6 +668,7 @@ textarea{min-height:70px;resize:vertical}
       price: price,
       tag: tag || 'ZiA',
       desc: desc,
+      detailDesc: detailDesc,
       sizes: draft.sizes.slice(),
       colors: draft.colors.map(function(c){ return { name: c.name || '', hex: c.hex || '#1b1f26' }; }),
       images: (draft.images || []).filter(Boolean)
