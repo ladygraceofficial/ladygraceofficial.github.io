@@ -10,6 +10,7 @@ window.ZIA_PRODUCTS = [
     "price": 800,
     "tag": "جديد",
     "desc": "هودي أسود قطن",
+    "detailDesc": "هودي قطن اسود خامه معالجه ضد الوبره",
     "sizes": [
       "M",
       "L",
