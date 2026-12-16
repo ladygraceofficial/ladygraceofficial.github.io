@@ -6,7 +6,7 @@
 window.ZIA_PRODUCTS = [
   {
     "id": 1,
-    "name": "ZiA Black Hoodie",
+    "name": "Lady Grace Black Hoodie",
     "price": 800,
     "tag": "جديد",
     "desc": "هودي أسود قطن",
@@ -30,7 +30,7 @@ window.ZIA_PRODUCTS = [
   },
   {
     "id": 2,
-    "name": "ZiA Navy Hoodie",
+    "name": "Lady Grace Navy Hoodie",
     "price": 800,
     "tag": "جديد",
     "desc": "هودي كحلي بتصميم هادي",
@@ -55,7 +55,7 @@ window.ZIA_PRODUCTS = [
   },
   {
     "id": 3,
-    "name": "ZiA Grey Hoodie",
+    "name": "Lady Grace Grey Hoodie",
     "price": 800,
     "tag": "جديد",
     "desc": "هودي رمادي يناسب كل يوم",
@@ -80,7 +80,7 @@ window.ZIA_PRODUCTS = [
   },
   {
     "id": 4,
-    "name": "ZiA Pink Hoodie",
+    "name": "Lady Grace Pink Hoodie",
     "price": 800,
     "tag": "مميز",
     "desc": "هودي بينك بلون جريء",
