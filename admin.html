@@ -468,6 +468,13 @@ textarea{min-height:70px;resize:vertical}
     renderEdit();
   }
 
+  function syncDraftFromDom(){
+    if (el('fName')) draft.name = el('fName').value;
+    if (el('fPrice')) draft.price = Number(el('fPrice').value) || 0;
+    if (el('fTag')) draft.tag = el('fTag').value;
+    if (el('fDesc')) draft.desc = el('fDesc').value;
+  }
+
   function renderEdit(){
     var d = draft;
     var sizes = DEFAULT_SIZES.slice();
@@ -570,6 +577,7 @@ textarea{min-height:70px;resize:vertical}
         var f = input.files && input.files[0];
         if (!f) return;
         var slotName = ['front', 'back', 'side'][i];
+        syncDraftFromDom();
         busy('بنرفع الصورة…');
         bar.classList.add('hide');
         try {
@@ -588,10 +596,11 @@ textarea{min-height:70px;resize:vertical}
   }
 
   async function doSave(){
-    var name = el('fName').value.trim();
-    var price = Number(el('fPrice').value);
-    var tag = el('fTag').value.trim();
-    var desc = el('fDesc').value.trim();
+    syncDraftFromDom();
+    var name = (draft.name || '').trim();
+    var price = Number(draft.price);
+    var tag = (draft.tag || '').trim();
+    var desc = (draft.desc || '').trim();
     if (!name) { alert('اكتب اسم المنتج.'); return; }
     if (!(price >= 0)) { alert('السعر مش مظبوط.'); return; }
     if (!(draft.sizes || []).length) { alert('اختار مقاس واحد على الأقل.'); return; }
