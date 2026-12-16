@@ -18,7 +18,7 @@ import io, json, os, subprocess
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-SITE = 'https://lady-grace.github.io/'
+SITE = 'https://ladygraceofficial.github.io/'
 W, H = 1200, 630
 
 F_REG = os.path.join(ROOT, 'fonts/cairo-1.ttf')

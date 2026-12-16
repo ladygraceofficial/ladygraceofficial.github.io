@@ -1,8 +1,8 @@
-# lady-grace
+# ladygraceofficial
 
 موقع Lady Grace — هوديز. صفحة ثابتة على GitHub Pages: `index.html` + `products.js`.
 
-الموقع: https://lady-grace.github.io/
+الموقع: https://ladygraceofficial.github.io/
 
 ## تعديل المنتجات
 
@@ -11,7 +11,7 @@
 
 ## لوحة الإدارة (admin.html)
 
-من غير كود: افتح https://lady-grace.github.io/admin.html، ادخل بكلمة السر، وتقدر تضيف منتج، تعدّل الاسم/السعر/المقاسات/الألوان/الوصف، ترفع صور (وش/ضهر/جنب)، ترتّب، تخفي، أو تحذف.
+من غير كود: افتح https://ladygraceofficial.github.io/admin.html، ادخل بكلمة السر، وتقدر تضيف منتج، تعدّل الاسم/السعر/المقاسات/الألوان/الوصف، ترفع صور (وش/ضهر/جنب)، ترتّب، تخفي، أو تحذف.
 
 - اللوحة بتحفظ التعديلات مباشرة في `products.js` وبترفع الصور في `images/` — يعني الريبو هو المصدر.
 - المنتج المخفي بيتكتب فيه `hidden: true` والموقع بيستبعده.
