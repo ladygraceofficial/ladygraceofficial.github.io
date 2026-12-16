@@ -194,13 +194,13 @@ def page(product, out):
 <meta http-equiv="refresh" content="1;url=%(target)s">
 <script>location.replace(%(target_js)s)</script>
 </head>
-<body style="margin:0;font-family:Arial,Tahoma,sans-serif;background:#0b0a09;color:#f4eee2">
+<body style="margin:0;font-family:Arial,Tahoma,sans-serif;background:#ffffff;color:#241d14">
 <div style="max-width:560px;margin:60px auto;padding:0 20px;text-align:center">
   <div style="font-size:34px;font-weight:900;direction:ltr;letter-spacing:-2px">Lady Grace</div>
   <h1 style="font-size:22px;margin:18px 0 6px">%(name)s</h1>
-  <p style="color:#c9a227;font-weight:bold;margin:0 0 6px">%(price)d جنيه</p>
-  <p style="color:#a2947c;font-size:14px">%(desc)s</p>
-  <p><a href="%(target)s" style="display:inline-block;background:#c9a227;color:#1b1608;text-decoration:none;padding:12px 22px;border-radius:10px;font-weight:bold">افتح المنتج في الموقع</a></p>
+  <p style="color:#8a6a2e;font-weight:bold;margin:0 0 6px">%(price)d جنيه</p>
+  <p style="color:#8b7d68;font-size:14px">%(desc)s</p>
+  <p><a href="%(target)s" style="display:inline-block;background:#b08a45;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:10px;font-weight:bold">افتح المنتج في الموقع</a></p>
 </div>
 </body>
 </html>
