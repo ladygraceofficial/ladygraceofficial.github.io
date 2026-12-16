@@ -255,7 +255,7 @@ function shareProduct(){if(!selectedProduct)return;const base=new URL('.',locati
 function initVisitCounter(){
   const box=$('visitCount'),num=$('visitCountNum');
   if(!box||!num)return;
-  const API='https://abacus.jasoncameron.dev/',NS='zia-store-eg',KEY='visits',SEEN='zia_visit_v1';
+  const API='https://abacus.jasoncameron.dev/',NS='zia-store-eg',KEY='site-visits',SEEN='zia_visit_v1';
   let seen=false;
   try{seen=localStorage.getItem(SEEN)==='1'}catch(e){}
   const opts={cache:'no-store'};
