@@ -332,7 +332,7 @@ textarea{min-height:70px;resize:vertical}
       if (t.length < 30) return 'الكود ناقص، انسخه كله من الرابط.';
       return '';
     }
-    if (/^[a-z0-9-]{3,40}$/i.test(t)) return 'اللي لزقته شكله اسم المستخدم (' + t + ') مش الكود. ارجع للرابط وانسخ خانة الكود اللي بتبدأ بـ github_pat_.';
+    if (/^[a-z0-9-]{3,40}$/i.test(t)) return 'اللي لزقته اسم المستخدم (' + t + ') مش الكود. الكود موجود في نفس صفحة الرابط في خانة «الباسورد»، وبيبدأ بـ github_pat_ وطوله حوالي ٩٣ حرف. دوس على زرار النسخ اللي جنب خانة الباسورد، وبعدين ارجع هنا ودوس «لصق الكود من الحافظة».';
     if (!/^[A-Za-z0-9_]+$/.test(t)) return 'الكود فيه حروف مش مسموحة. الكود بيتكوّن من حروف وأرقام و _ بس.';
     if (t.length < 20) return 'الكود قصير (' + t.length + ' حرف). انسخه كله من الرابط.';
     return '';
@@ -360,17 +360,35 @@ textarea{min-height:70px;resize:vertical}
     app.innerHTML =
       '<h1>إعداد اللوحة</h1>'
       + '<p class="sub">مرة واحدة بس: الصق الكود اللي جبته من الرابط، واختار كلمة سر تدخل بيها بعد كده.</p>'
+      + '<p class="note" style="margin:0 0 10px;font-weight:700">الكود هو القيمة اللي في خانة «الباسورد» في صفحة الرابط، مش اسم المستخدم ladygraceofficial.</p>'
       + '<p class="note" style="margin:0 0 10px">الكود بيبدأ بـ <b style="direction:ltr;display:inline-block">github_pat_</b> وطوله حوالي ٩٣ حرف. في صفحة الرابط دوس على زرار «نسخ» جنب الكود — متحددش النص بإيدك عشان ميتقطعش.</p>'
       + '<p class="note" style="margin:0 0 10px">لو معندكش كود: <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">اعمل كود جديد من هنا</a> — اختار <b>Only select repositories</b> وحط <b style="direction:ltr;display:inline-block">ladygraceofficial.github.io</b>، وفي <b>Permissions</b> اختار <b>Contents: Read and write</b>، وبعدين <b>Generate token</b> وانسخ الكود.</p>'
       + '<div class="card">'
       +   '<div class="field"><label>الكود (Token)</label>'
-      +     '<textarea id="tok" placeholder="github_pat_..." style="direction:ltr;text-align:left;min-height:80px"></textarea></div>'
+      +     '<textarea id="tok" placeholder="github_pat_..." style="direction:ltr;text-align:left;min-height:80px"></textarea>'
+      +     '<button type="button" class="btn" id="pasteBtn" style="width:100%;margin-top:8px">لصق الكود من الحافظة</button></div>'
       +   '<div class="field"><label>كلمة السر</label><input class="input" id="pw1" type="password" autocomplete="new-password" placeholder="٤ حروف على الأقل"></div>'
       +   '<div class="field"><label>كلمة السر تاني</label><input class="input" id="pw2" type="password" autocomplete="new-password"></div>'
       +   '<button type="button" class="btn" id="setupBtn" style="width:100%">حفظ وفتح اللوحة</button>'
       +   '<p class="err" id="setupErr" style="display:none"></p>'
       + '</div>'
       + '<p class="note">الكود محفوظ مشفّر على الجهاز ده بس. لو نسيت كلمة السر، اللوحة هتطلب الكود من جديد.</p>';
+
+    el('pasteBtn').onclick = async function(){
+      var err = el('setupErr');
+      err.style.display = 'none';
+      try {
+        var txt = await navigator.clipboard.readText();
+        var t = cleanToken(txt);
+        el('tok').value = t;
+        var p = tokenProblem(t);
+        if (p) { err.textContent = p; err.style.display = 'block'; }
+        else { el('tok').focus(); }
+      } catch (e2) {
+        err.textContent = 'المتصفح مش سامحلي أقرا الحافظة. دوس جوه خانة الكود واعمل لصق بإيدك.';
+        err.style.display = 'block';
+      }
+    };
 
     el('setupBtn').onclick = async function(){
       var tok = cleanToken(el('tok').value);
