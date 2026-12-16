@@ -9,13 +9,11 @@ window.ZIA_PRODUCTS = [
     "name": "ZiA Black Hoodie",
     "price": 800,
     "tag": "جديد",
-    "desc": "هودي أسود بشعار ZiA",
+    "desc": "هودي أسود قطن",
     "sizes": [
-      "S",
       "M",
       "L",
-      "XL",
-      "XXL"
+      "XL"
     ],
     "colors": [
       {
