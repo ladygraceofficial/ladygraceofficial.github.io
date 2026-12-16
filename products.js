@@ -10,6 +10,7 @@ window.ZIA_PRODUCTS = [
     "price": 800,
     "tag": "جديد",
     "desc": "هودي أسود قطن",
+    "detailDesc": "نص اختبار مؤقت",
     "sizes": [
       "M",
       "L",
