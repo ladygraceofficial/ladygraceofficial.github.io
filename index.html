@@ -99,12 +99,24 @@ button:active,.button:active,.cta:active,.navbtn:active,.backbtn:active{transfor
 .summary .row.total{font-size:19px;font-weight:bold;color:#172331;border-top:1px solid var(--line);margin-top:6px;padding-top:10px}
 .summary .row.free span:last-child{color:#1a8a4f;font-weight:bold}
 .ship-hint{font-size:12px;color:#68798a;margin:8px 0 0;min-height:1em}
+
+/* Hero: hoodie photo behind the ZiA logo
+   لتغيير الصورة: بدّل ملف images/hero-hoodies-wide.webp (الكمبيوتر) و images/hero-hoodies-phone.webp (الموبايل) */
+.hero-art{min-height:340px}
+.hero-photo{position:absolute;inset:0;margin:0;border-radius:26px;overflow:hidden;border:1px solid #d9e7f4;background:#eef6ff;box-shadow:0 24px 55px rgba(24,54,88,.16)}
+.hero-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 42%}
+.hero-photo:after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(232,243,255,.28) 62%,rgba(49,95,145,.10))}
+.hero-art .zia-logo-circle{position:relative;z-index:1;width:min(212px,50%);background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.97) 0,rgba(248,251,255,.94) 52%,rgba(233,241,249,.9) 100%);box-shadow:0 22px 55px rgba(24,54,88,.22),0 0 0 9px rgba(255,255,255,.42),inset 0 0 0 10px rgba(255,255,255,.7),inset 0 0 0 11px #e4ebf3;backdrop-filter:blur(7px)}
+.hero-art .zia-logo-circle:before{inset:14px}
+.hero-art .zia-logo-circle>span{font-size:clamp(50px,7.6vw,74px);letter-spacing:-5px;text-shadow:0 3px 0 rgba(228,235,243,.9)}
+.hero-art .zia-logo-circle small{font-size:8px;letter-spacing:3px;margin-top:8px}
+@media(max-width:760px){.hero-art{min-height:300px}.hero-photo{border-radius:22px}.hero-photo img{object-position:50% 42%}.hero-art .zia-logo-circle{width:148px}.hero-art .zia-logo-circle:before{inset:10px}.hero-art .zia-logo-circle>span{font-size:50px;letter-spacing:-3px}.hero-art .zia-logo-circle small{font-size:6.5px;letter-spacing:2px;margin-top:5px}}
 </style>
 </head>
 <body>
 <header><div class="wrap nav"><div class="logo-block"><a class="logo" href="#">Zi<span>A</span></a><span class="owner-credit">Owner: Radwa Mohamed Kamal</span></div><nav class="links"><a href="#home">الرئيسية</a><a href="#products">المنتجات</a><a href="#about">من نحن</a><a href="#products" onclick="showView('products')">المنتجات</a></nav><button class="navbtn" type="button" onclick="showView('cartView')">🛒 السلة</button></div></header>
 <main>
-<section class="hero" id="home"><div class="wrap hero-inner"><div class="hero-copy"><div class="eyebrow">ZiA HOODIES</div><h1>أسلوبك..<br><span class="blue">يبدأ من هنا</span></h1><p>هوديز بتصاميم عصرية وخامة مريحة، معمول علشان تعبر عن شخصيتك كل يوم.</p><a class="cta" href="#products" onclick="showView('products')">تسوق الآن　➜</a></div><div class="hero-art"><div class="zia-logo-circle" aria-label="ZiA logo"><span>Zi<span class="zia-logo-a">A</span></span><small>PREMIUM HOODIES</small></div></div></div></section>
+<section class="hero" id="home"><div class="wrap hero-inner"><div class="hero-copy"><div class="eyebrow">ZiA HOODIES</div><h1>أسلوبك..<br><span class="blue">يبدأ من هنا</span></h1><p>هوديز بتصاميم عصرية وخامة مريحة، معمول علشان تعبر عن شخصيتك كل يوم.</p><a class="cta" href="#products" onclick="showView('products')">تسوق الآن　➜</a></div><div class="hero-art"><figure class="hero-photo"><picture><source media="(max-width:760px)" srcset="images/hero-hoodies-phone.webp"><img src="images/hero-hoodies-wide.webp" alt="هوديز ZiA بالأربع ألوان" fetchpriority="high"></picture></figure><div class="zia-logo-circle" aria-label="ZiA logo"><span>Zi<span class="zia-logo-a">A</span></span><small>PREMIUM HOODIES</small></div></div></div></section>
 <section id="hoodieShowcase" class="showcase-section" aria-label="عرض هوديز ZiA">
  <div class="wrap">
   <div class="section-head"><h2>اكتشف ستايل ZiA</h2><span class="hint">صور الهوديز بتتغير تلقائيًا</span></div>
