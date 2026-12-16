@@ -102,6 +102,7 @@ window.ZIA_PRODUCTS = [
       "images/hoodie-pink-front.webp",
       "images/hoodie-pink-back.webp",
       "images/hoodie-pink-side.webp"
-    ]
+    ],
+    "hidden": true
   }
 ];
