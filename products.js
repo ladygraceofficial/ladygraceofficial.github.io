@@ -103,28 +103,5 @@ window.ZIA_PRODUCTS = [
       "images/hoodie-pink-back.webp",
       "images/hoodie-pink-side.webp"
     ]
-  },
-  {
-    "id": 5,
-    "name": "منتج تجريبي",
-    "price": 999,
-    "tag": "تجربة",
-    "desc": "ده منتج تجريبي للاختبار",
-    "sizes": [
-      "S",
-      "M",
-      "L",
-      "XL",
-      "XXL"
-    ],
-    "colors": [
-      {
-        "name": "",
-        "hex": "#1b1f26"
-      }
-    ],
-    "images": [
-      "images/p5-front-kw1pii.webp"
-    ]
   }
 ];
