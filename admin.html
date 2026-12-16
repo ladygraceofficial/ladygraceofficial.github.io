@@ -307,11 +307,60 @@ textarea{min-height:70px;resize:vertical}
     return true;
   }
 
+  /* ---------- فحص الكود اللي بيتلزق ---------- */
+  function cleanToken(raw){
+    var t = String(raw || '');
+    // شيل أي مسافات أو سطور أو علامات مخفية بتيجي مع النسخ من الموبايل
+    t = t.replace(/[\s\u200b-\u200f\u202a-\u202e\ufeff]/g, '');
+    t = t.replace(/^[`"']+|[`"']+$/g, '');
+    t = t.replace(/^bearer/i, '');
+    if (/^Github_pat_/.test(t)) t = 'g' + t.slice(1);
+    if (/^Ghp_/.test(t)) t = 'g' + t.slice(1);
+    return t;
+  }
+  function tokenProblem(t){
+    if (!t) return 'مفيش كود. الصق الكود الأول.';
+    if (/^https?:/i.test(t)) return 'اللي لزقته لينك مش كود. افتح اللينك، ودوس على زرار «نسخ» اللي جنب الكود، والصقه هنا.';
+    if (/…|\.\.\.|•|\*{3,}/.test(t)) return 'الكود اللي لزقته مختصر أو فيه نقط (...). انسخه كامل من الرابط.';
+    if (/^github_pat_/i.test(t)) {
+      if (!/^[A-Za-z0-9_]+$/.test(t)) return 'الكود فيه حروف غريبة (مسافة أو رمز زيادة). انسخه تاني من الرابط.';
+      if (t.length < 60) return 'الكود ناقص: طوله ' + t.length + ' حرف بس، والمفروض حوالي ٩٣. انسخه كله من الرابط.';
+      return '';
+    }
+    if (/^ghp_/i.test(t)) {
+      if (!/^[A-Za-z0-9_]+$/.test(t)) return 'الكود فيه حروف غريبة. انسخه تاني من الرابط.';
+      if (t.length < 30) return 'الكود ناقص، انسخه كله من الرابط.';
+      return '';
+    }
+    if (/^[a-z0-9-]{3,40}$/i.test(t)) return 'اللي لزقته شكله اسم المستخدم (' + t + ') مش الكود. ارجع للرابط وانسخ خانة الكود اللي بتبدأ بـ github_pat_.';
+    if (!/^[A-Za-z0-9_]+$/.test(t)) return 'الكود فيه حروف مش مسموحة. الكود بيتكوّن من حروف وأرقام و _ بس.';
+    if (t.length < 20) return 'الكود قصير (' + t.length + ' حرف). انسخه كله من الرابط.';
+    return '';
+  }
+  async function diagnoseAuth(tok){
+    try {
+      var r = await fetch('https://api.github.com/repos/' + OWNER + '/' + REPO, {
+        headers: { 'Authorization': 'Bearer ' + tok, 'Accept': 'application/vnd.github+json' }
+      });
+      if (r.status === 401) return 'GitHub رفض الكود (401) — غالبًا الكود اتلغى أو انتهت صلاحيته. محتاج كود جديد.';
+      if (r.status === 403) return 'GitHub رفض الكود (403) — ممكن يكون اتحظر أو خلصت محاولاته. استنى شوية وجرّب تاني.';
+      if (r.status === 404) return 'الكود مش شايف المستودع zia-store/zia-store. لازم الكود يكون متسجل على المستودع ده بالذات.';
+      if (!r.ok) return 'GitHub رجّع خطأ ' + r.status + '. جرّب تاني بعد شوية.';
+      var d = await r.json();
+      var p = (d && d.permissions) || {};
+      if (!p.push) return 'الكود شايف المستودع بس مش مسموح له يعدّل فيه. لازم يكون فيه صلاحية Contents: Read and write.';
+      return 'الكود شغال. جرّب دوس «حفظ وفتح اللوحة» تاني.';
+    } catch (e) {
+      return 'مش قادرين نوصل لـ GitHub دلوقتي. اتأكد من النت وجرّب تاني.';
+    }
+  }
+
   /* ---------- شاشات ---------- */
   function setupScreen(msg){
     app.innerHTML =
       '<h1>إعداد اللوحة</h1>'
       + '<p class="sub">مرة واحدة بس: الصق الكود اللي جبته من الرابط، واختار كلمة سر تدخل بيها بعد كده.</p>'
+      + '<p class="note" style="margin:0 0 10px">الكود بيبدأ بـ <b style="direction:ltr;display:inline-block">github_pat_</b> وطوله حوالي ٩٣ حرف. في صفحة الرابط دوس على زرار «نسخ» جنب الكود — متحددش النص بإيدك عشان ميتقطعش.</p>'
       + '<div class="card">'
       +   '<div class="field"><label>الكود (Token)</label>'
       +     '<textarea id="tok" placeholder="github_pat_..." style="direction:ltr;text-align:left;min-height:80px"></textarea></div>'
@@ -323,12 +372,14 @@ textarea{min-height:70px;resize:vertical}
       + '<p class="note">الكود محفوظ مشفّر على الجهاز ده بس. لو نسيت كلمة السر، اللوحة هتطلب الكود من جديد.</p>';
 
     el('setupBtn').onclick = async function(){
-      var tok = el('tok').value.trim();
+      var tok = cleanToken(el('tok').value);
+      if (el('tok').value !== tok) el('tok').value = tok;
       var pw1 = el('pw1').value, pw2 = el('pw2').value;
       var err = el('setupErr');
       function fail(m){ err.textContent = m; err.style.display = 'block'; }
       err.style.display = 'none';
-      if (!/^[A-Za-z0-9_]+$/.test(tok) || tok.length < 20) return fail('الكود شكله مش مظبوط. انسخه كله من الرابط.');
+      var problem = tokenProblem(tok);
+      if (problem) return fail(problem);
       if (pw1.length < 4) return fail('كلمة السر لازم ٤ حروف على الأقل.');
       if (pw1 !== pw2) return fail('كلمتين السر مش زي بعض.');
       var btn = el('setupBtn');
@@ -341,7 +392,8 @@ textarea{min-height:70px;resize:vertical}
         panel();
       } catch (e) {
         btn.disabled = false; btn.textContent = 'حفظ وفتح اللوحة';
-        fail(e.code === 'auth' ? 'الكود مش مقبول على المستودع. اتأكد إنه متسجل لـ zia-store/zia-store.' : 'مش قادرين نوصل لـ GitHub دلوقتي. جرّب تاني.');
+        if (e.code === 'auth') { fail('بنتحقق من الكود مع GitHub…'); fail(await diagnoseAuth(tok)); }
+        else fail('مش قادرين نوصل لـ GitHub دلوقتي. جرّب تاني.');
       }
     };
   }
@@ -360,6 +412,7 @@ textarea{min-height:70px;resize:vertical}
     function submit(){
       var pw = el('pw').value, err = el('loginErr'), btn = el('loginBtn');
       if (!pw) { err.textContent = 'اكتب كلمة السر'; err.style.display = 'block'; return; }
+      if (/^github_pat_/i.test(pw.trim())) { err.textContent = 'ده الكود مش كلمة السر. لو نسيت كلمة السر دوس «نسيت كلمة السر» تحت.'; err.style.display = 'block'; return; }
       btn.disabled = true; btn.textContent = 'بيدخل…';
       unlockToken(lsGet(KEY_STORE), pw).then(function(tok){
         state.token = tok;
