@@ -7,7 +7,7 @@ window.ZIA_PRODUCTS = [
   {
     "id": 1,
     "name": "ZiA Black Hoodie",
-    "price": 801,
+    "price": 800,
     "tag": "جديد",
     "desc": "هودي أسود بشعار ZiA",
     "sizes": [
