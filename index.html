@@ -110,13 +110,18 @@ button:active,.button:active,.cta:active,.navbtn:active,.backbtn:active{transfor
 .hero-art .zia-logo-circle:before{inset:14px}
 .hero-art .zia-logo-circle>span{font-size:clamp(50px,7.6vw,74px);letter-spacing:-5px;text-shadow:0 3px 0 rgba(228,235,243,.9)}
 .hero-art .zia-logo-circle small{font-size:8px;letter-spacing:3px;margin-top:8px}
+/* عدّاد الزوار: علامة عين صغيرة جنب "يبدأ من هنا" */
+.hero h1 .visits{display:inline-flex;align-items:center;gap:5px;margin-inline-start:10px;vertical-align:middle;transform:translateY(-2px);font-size:13px;font-weight:700;letter-spacing:0;color:#6b8fae;white-space:nowrap;cursor:default}
+.hero h1 .visits svg{width:15px;height:15px;flex:none;opacity:.9}
+.hero h1 .visits .visits-n{font-variant-numeric:tabular-nums;direction:ltr}
+@media(max-width:760px){.hero h1 .visits{margin-inline-start:7px;font-size:11.5px;gap:4px;transform:translateY(-1px)}.hero h1 .visits svg{width:13px;height:13px}}
 @media(max-width:760px){.hero-art{min-height:300px}.hero-photo{border-radius:22px}.hero-photo img{object-position:50% 42%}.hero-art .zia-logo-circle{width:148px}.hero-art .zia-logo-circle:before{inset:10px}.hero-art .zia-logo-circle>span{font-size:50px;letter-spacing:-3px}.hero-art .zia-logo-circle small{font-size:6.5px;letter-spacing:2px;margin-top:5px}}
 </style>
 </head>
 <body>
 <header><div class="wrap nav"><div class="logo-block"><a class="logo" href="#">Zi<span>A</span></a><span class="owner-credit">Owner: Radwa Mohamed Kamal</span></div><nav class="links"><a href="#home">الرئيسية</a><a href="#products">المنتجات</a><a href="#about">من نحن</a><a href="#products" onclick="showView('products')">المنتجات</a></nav><button class="navbtn" type="button" onclick="showView('cartView')">🛒 السلة</button></div></header>
 <main>
-<section class="hero" id="home"><div class="wrap hero-inner"><div class="hero-copy"><div class="eyebrow">ZiA HOODIES</div><h1>أسلوبك..<br><span class="blue">يبدأ من هنا</span></h1><p>هوديز بتصاميم عصرية وخامة مريحة، معمول علشان تعبر عن شخصيتك كل يوم.</p><a class="cta" href="#products" onclick="showView('products')">تسوق الآن　➜</a></div><div class="hero-art"><figure class="hero-photo"><picture><source media="(max-width:760px)" srcset="images/hero-hoodies-phone.webp"><img src="images/hero-hoodies-wide.webp" alt="هوديز ZiA بالأربع ألوان" fetchpriority="high"></picture></figure><div class="zia-logo-circle" aria-label="ZiA logo"><span>Zi<span class="zia-logo-a">A</span></span><small>PREMIUM HOODIES</small></div></div></div></section>
+<section class="hero" id="home"><div class="wrap hero-inner"><div class="hero-copy"><div class="eyebrow">ZiA HOODIES</div><h1>أسلوبك..<br><span class="blue">يبدأ من هنا</span><span class="visits" id="visitCount" title="عدد زوار الموقع" aria-label="عدد زوار الموقع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.8 12S5.6 5.6 12 5.6 22.2 12 22.2 12 18.4 18.4 12 18.4 1.8 12 1.8 12Z"/><circle cx="12" cy="12" r="3.1"/></svg><span class="visits-n" id="visitCountNum" hidden></span></span></h1><p>هوديز بتصاميم عصرية وخامة مريحة، معمول علشان تعبر عن شخصيتك كل يوم.</p><a class="cta" href="#products" onclick="showView('products')">تسوق الآن　➜</a></div><div class="hero-art"><figure class="hero-photo"><picture><source media="(max-width:760px)" srcset="images/hero-hoodies-phone.webp"><img src="images/hero-hoodies-wide.webp" alt="هوديز ZiA بالأربع ألوان" fetchpriority="high"></picture></figure><div class="zia-logo-circle" aria-label="ZiA logo"><span>Zi<span class="zia-logo-a">A</span></span><small>PREMIUM HOODIES</small></div></div></div></section>
 <section id="hoodieShowcase" class="showcase-section" aria-label="عرض هوديز ZiA">
  <div class="wrap">
   <div class="section-head"><h2>اكتشف ستايل ZiA</h2><span class="hint">صور الهوديز بتتغير تلقائيًا</span></div>
@@ -246,10 +251,33 @@ ${lines}
 الإجمالي: ${total} جنيه
 ملاحظات: ${notes||'لا يوجد'}`;window.open('https://wa.me/201024178623?text='+encodeURIComponent(message),'_blank')});
 function shareProduct(){if(!selectedProduct)return;const base=new URL('.',location.href);const url=new URL('product-'+selectedProduct.id+'.html',base).href;const title=selectedProduct.name+' — '+selectedProduct.price+' جنيه';if(navigator.share){navigator.share({title,text:title,url}).catch(()=>{})}else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(()=>alert('تم نسخ لينك المنتج، ابعته على واتساب.'),()=>alert(url))}else{alert(url)}}
+/* عدّاد الزوار: عدّاد abacus.jasoncameron.dev — يتسجل الزائر مرة واحدة لكل جهاز */
+function initVisitCounter(){
+  const box=$('visitCount'),num=$('visitCountNum');
+  if(!box||!num)return;
+  const API='https://abacus.jasoncameron.dev/',NS='zia-store-eg',KEY='visits',SEEN='zia_visit_v1';
+  let seen=false;
+  try{seen=localStorage.getItem(SEEN)==='1'}catch(e){}
+  const opts={cache:'no-store'};
+  let timer=null;
+  if(typeof AbortController!=='undefined'){const ctrl=new AbortController();opts.signal=ctrl.signal;timer=setTimeout(()=>ctrl.abort(),7000)}
+  fetch(API+(seen?'get/':'hit/')+NS+'/'+KEY,opts)
+    .then(r=>r.ok?r.json():Promise.reject(new Error('HTTP '+r.status)))
+    .then(d=>{
+      const v=Number(d&&d.value);
+      if(!isFinite(v)||v<=0)return;
+      num.textContent=v.toLocaleString('en-US');
+      num.hidden=false;
+      if(!seen){try{localStorage.setItem(SEEN,'1')}catch(e){}}
+    })
+    .catch(()=>{})
+    .then(()=>{if(timer)clearTimeout(timer)});
+}
 renderProducts();
 loadCart();
 renderGovernorates();
 syncCartBadge();
 applyRoute();
+initVisitCounter();
 </script>
 </body></html>
