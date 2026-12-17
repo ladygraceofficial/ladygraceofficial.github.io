@@ -86,6 +86,8 @@ textarea{min-height:70px;resize:vertical}
   var KEY_SESS  = 'zia_admin_sess_v2';  // جلسة الصفحة الحالية (توكن مفكوك)
   var DEFAULT_SIZES = ['S','M','L','XL','XXL'];
   var SLOTS = ['وش','ضهر','جنب'];
+  var HERO_MAX = 4;          // أقصى عدد صور/فيديوهات في الهيرو
+  var HERO_FILE = 'hero-media.js';
 
   var app = document.getElementById('app');
   var bar = document.getElementById('bar');
@@ -93,7 +95,7 @@ textarea{min-height:70px;resize:vertical}
   var cancelBtn = document.getElementById('cancelBtn');
   var logoutBtn = document.getElementById('logoutBtn');
 
-  var state = { token: '', products: [], sha: '', editing: null, saving: false };
+  var state = { token: '', products: [], sha: '', editing: null, saving: false, hero: null, heroSha: '' };
 
   /* ---------- helpers ---------- */
   function esc(v){
@@ -262,6 +264,160 @@ textarea{min-height:70px;resize:vertical}
       await ghPut(name, small.base64, 'Lady Grace admin: صورة ' + name, null);
     }
     return name;
+  }
+
+  /* ---------- صور وفيديوهات الهيرو ---------- */
+  function parseHero(text){
+    var fn = new Function('window', text + '\n;return window.LG_HERO_MEDIA || [];');
+    var list = fn({});
+    if (!Array.isArray(list)) return [];
+    return list.filter(function(m){ return m && m.src; }).map(function(m){
+      var o = { type: m.type === 'video' ? 'video' : 'image', src: String(m.src) };
+      if (m.mobile) o.mobile = String(m.mobile);
+      if (m.alt) o.alt = String(m.alt);
+      return o;
+    });
+  }
+  function heroFileText(list){
+    var head = '/*\n Lady Grace — صور وفيديوهات الهيرو (أول الصفحة).\n الملف ده بيتكتب من صفحة الإدارة admin.html، ولو عدّلت فيه بإيدك برضه شغّال.\n كل عنصر: type ("image" أو "video") · src (مسار الملف أو لينك) · mobile (صورة الموبايل، اختياري) · alt (وصف، اختياري)\n الترتيب هنا هو ترتيب الظهور. لو القايمة فاضية، الموقع بيرجع لصورة الهودي الأصلية.\n*/\n';
+    return head + 'window.LG_HERO_MEDIA = ' + JSON.stringify(list, null, 2) + ';\n';
+  }
+  async function loadHero(){
+    var file = await ghGet(HERO_FILE);
+    if (!file) { state.heroSha = ''; state.hero = []; return; }
+    state.heroSha = file.sha;
+    state.hero = parseHero(file.text);
+  }
+  async function saveHero(message){
+    var text = heroFileText(state.hero || []);
+    parseHero(text); // لو الملف اتكسر، نوقف قبل ما نرفع
+    try {
+      await ghPutText(HERO_FILE, text, message, state.heroSha);
+    } catch (e) {
+      if (e.code === 'conflict') {
+        var fresh = await ghGet(HERO_FILE);
+        state.heroSha = fresh ? fresh.sha : '';
+        await ghPutText(HERO_FILE, text, message, state.heroSha);
+      } else { throw e; }
+    }
+    var after = await ghGet(HERO_FILE);
+    state.heroSha = after ? after.sha : '';
+  }
+
+  async function heroScreen(flash){
+    if (state.hero == null) {
+      busy('بنحمّل صور الهيرو…');
+      try { await loadHero(); }
+      catch (e) { if (e.code === 'auth') { handleSaveError(e); return; } state.hero = []; }
+      if (state.hero == null) state.hero = [];
+    }
+    renderHero(flash || '');
+  }
+
+  function renderHero(flash){
+    bar.classList.add('hide');
+    logoutBtn.classList.remove('hide');
+    var items = state.hero || [];
+    var cards = items.map(function(m, i){
+      var thumb = m.type === 'video'
+        ? '<video src="' + esc(m.src) + '" muted playsinline preload="metadata" style="max-width:100%;max-height:72px"></video>'
+        : '<img src="' + esc(m.src) + '" alt="">';
+      return '<div class="card"><div style="display:flex;gap:10px;align-items:center">'
+        + '<div class="pthumb" style="width:84px;height:64px;flex:none">' + thumb + '</div>'
+        + '<div style="min-width:0;flex:1"><div class="pname">' + (m.type === 'video' ? 'فيديو' : 'صورة') + ' ' + (i + 1) + '</div>'
+        + '<div class="pmeta" style="direction:ltr;text-align:left;word-break:break-all;font-size:11.5px">' + esc(m.src) + '</div></div>'
+        + '</div><div class="actions">'
+        +   '<button type="button" class="btn ghost sm" data-hup="' + i + '"' + (i === 0 ? ' disabled' : '') + '>↑ فوق</button>'
+        +   '<button type="button" class="btn ghost sm" data-hdown="' + i + '"' + (i === items.length - 1 ? ' disabled' : '') + '>↓ تحت</button>'
+        +   '<button type="button" class="btn danger sm" data-hdel="' + i + '">حذف</button>'
+        + '</div></div>';
+    }).join('');
+
+    app.innerHTML =
+      '<h1>صور الهيرو</h1>'
+      + '<p class="sub">الصور والفيديوهات اللي بتطلع وتنزل في أول الموقع، بدل اللوجو القديم. من عنصر واحد لـ' + HERO_MAX + '، وبيتبدلوا لوحدهم على الموقع.</p>'
+      + (flash ? '<p class="ok" style="margin:0 0 10px">' + esc(flash) + '</p>' : '')
+      + '<div class="card">'
+      +   '<div class="row">'
+      +     '<button type="button" class="btn" id="addImg" style="flex:1"' + (items.length >= HERO_MAX ? ' disabled' : '') + '>+ صورة</button>'
+      +     '<button type="button" class="btn" id="addVid" style="flex:1"' + (items.length >= HERO_MAX ? ' disabled' : '') + '>+ فيديو</button>'
+      +   '</div>'
+      +   '<input type="file" accept="image/*" id="heroImgFile" style="display:none">'
+      +   '<input type="file" accept="video/*" id="heroVidFile" style="display:none">'
+      +   '<p class="note" style="margin:8px 0 0">الصورة بتتصغّر لوحدها. الفيديو خليه ٥–١٥ ثانية، أقل من ٢٠ ميجا، وأفضل صيغة MP4.</p>'
+      + '</div>'
+      + (cards || '<div class="card center">مفيش صور مرفوعة. الموقع دلوقتي بيستخدم صورة الهودي الأصلية.</div>')
+      + '<p class="note">العدد الحالي: ' + items.length + ' من ' + HERO_MAX + '. أي تغيير بيتحفظ على الموقع على طول، والموقع بياخد دقيقة تقريبًا لحد ما يتحدّث.</p>'
+      + '<div class="row" style="margin-top:10px"><button type="button" class="btn ghost" id="heroBack" style="width:100%">رجوع للمنتجات</button></div>';
+
+    el('addImg').onclick = function(){ el('heroImgFile').click(); };
+    el('addVid').onclick = function(){ el('heroVidFile').click(); };
+    el('heroImgFile').onchange = function(){
+      var f = this.files && this.files[0];
+      this.value = '';
+      if (f) uploadHero(f, 'image');
+    };
+    el('heroVidFile').onchange = function(){
+      var f = this.files && this.files[0];
+      this.value = '';
+      if (f) uploadHero(f, 'video');
+    };
+    el('heroBack').onclick = function(){ panel(); };
+    app.querySelectorAll('[data-hup]').forEach(function(b){ b.onclick = function(){ heroMove(Number(b.dataset.hup), -1); }; });
+    app.querySelectorAll('[data-hdown]').forEach(function(b){ b.onclick = function(){ heroMove(Number(b.dataset.hdown), 1); }; });
+    app.querySelectorAll('[data-hdel]').forEach(function(b){ b.onclick = function(){ heroRemove(Number(b.dataset.hdel)); }; });
+  }
+
+  async function heroMove(i, dir){
+    var j = i + dir, arr = state.hero || [];
+    if (j < 0 || j >= arr.length) return;
+    var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+    busy('بيتحفظ…');
+    try { await saveHero('Lady Grace admin: ترتيب صور الهيرو'); heroScreen('اتحفظ ✔'); }
+    catch (e) { handleSaveError(e); }
+  }
+  async function heroRemove(i){
+    var arr = state.hero || [];
+    if (!arr[i]) return;
+    if (!confirm('تحذف العنصر ده من الهيرو؟')) return;
+    arr.splice(i, 1);
+    busy('بيتحفظ…');
+    try { await saveHero('Lady Grace admin: حذف عنصر من الهيرو'); heroScreen('اتحفظ ✔'); }
+    catch (e) { handleSaveError(e); }
+  }
+
+  async function uploadHero(file, kind){
+    var items = state.hero || [];
+    if (items.length >= HERO_MAX) { alert('الحد ' + HERO_MAX + ' عناصر. احذف واحد الأول.'); return; }
+    if (kind === 'video' && file.size > 20 * 1024 * 1024) {
+      alert('الفيديو كبير (' + Math.round(file.size / 1048576) + ' ميجا). خليه أقل من ٢٠ ميجا.');
+      return;
+    }
+    busy(kind === 'video' ? 'بنرفع الفيديو… ممكن ياخد دقيقة' : 'بنرفع الصورة…');
+    try {
+      var path;
+      if (kind === 'video') {
+        var dataUrl = await readAsDataURL(file);
+        var b64 = String(dataUrl).split(',')[1] || '';
+        var m = String(file.name || '').match(/\.(mp4|webm|mov|m4v|ogg)$/i);
+        var ext = m ? m[1].toLowerCase() : 'mp4';
+        path = 'images/hero/v-' + shortHash(b64.slice(0, 4000)) + '-' + Math.round(file.size / 1024) + '.' + ext;
+        var ex = await ghGet(path);
+        if (!ex) await ghPut(path, b64, 'Lady Grace admin: فيديو هيرو ' + path, null);
+      } else {
+        var small = await fileToCompressed(file, 1600);
+        path = 'images/hero/h-' + shortHash(small.base64.slice(0, 4000)) + '.' + small.ext;
+        var ex2 = await ghGet(path);
+        if (!ex2) await ghPut(path, small.base64, 'Lady Grace admin: صورة هيرو ' + path, null);
+      }
+      state.hero = items.concat([{ type: kind, src: path }]);
+      await saveHero('Lady Grace admin: إضافة ' + (kind === 'video' ? 'فيديو' : 'صورة') + ' للهيرو');
+      renderHero('اتضاف ✔ الموقع بيتحدّث خلال دقيقة.');
+    } catch (e) {
+      if (e.code === 'auth') { handleSaveError(e); return; }
+      renderHero('');
+      alert('مش قادرين نرفع الملف. جرّب تاني (ولو فيديو، جرّب واحد أصغر).');
+    }
   }
 
   /* ---------- صفحة المشاركة ---------- */
@@ -454,9 +610,10 @@ textarea{min-height:70px;resize:vertical}
   }
 
   function productsList(){
-    var head = '<div class="row" style="margin-bottom:10px">'
+    var head = '<div class="row" style="margin-bottom:10px;flex-wrap:wrap">'
       + '<div><b>' + state.products.length + ' منتج</b><div class="note">الظاهر على الموقع: ' + state.products.filter(function(p){ return !p.hidden; }).length + '</div></div>'
       + '<div class="sp" style="flex:1"></div>'
+      + '<button type="button" class="btn ghost sm" id="heroBtn">🖼 صور الهيرو</button>'
       + '<button type="button" class="btn sm" id="newBtn">+ منتج جديد</button>'
       + '</div>';
     var cards = state.products.map(function(p, i){
@@ -478,6 +635,7 @@ textarea{min-height:70px;resize:vertical}
       + '<p class="note">بعد الحفظ الموقع بياخد دقيقة تقريبًا لحد ما يتحدّث. اعمل ريفريش للصفحة بعدها.</p>';
 
     el('newBtn').onclick = function(){ editScreen(null); };
+    el('heroBtn').onclick = function(){ heroScreen(); };
     app.querySelectorAll('[data-edit]').forEach(function(b){ b.onclick = function(){ editScreen(Number(b.dataset.edit)); }; });
     app.querySelectorAll('[data-hide]').forEach(function(b){ b.onclick = function(){ toggleHidden(Number(b.dataset.hide)); }; });
     app.querySelectorAll('[data-up]').forEach(function(b){ b.onclick = function(){ move(Number(b.dataset.up), -1); }; });
