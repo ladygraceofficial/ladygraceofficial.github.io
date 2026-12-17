@@ -23,7 +23,7 @@ window.ZIA_PRODUCTS = [
       }
     ],
     "images": [
-      "images/hoodie-black-front.webp",
+      "images/p1-front-mly67t.webp",
       "images/hoodie-black-back.webp",
       "images/hoodie-black-side.webp"
     ]
