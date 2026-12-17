@@ -20,6 +20,12 @@
 <meta property="og:image:alt" content="Lady Grace Premium Hoodies">
 <meta property="og:locale" content="ar_EG">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Lady Grace | هوديز بريميوم بتصميمات عصرية">
+<meta name="twitter:description" content="هوديز بريميوم بتصميمات عصرية من Lady Grace — خامة مريحة وتوصيل لكل المحافظات.">
+<meta name="twitter:image" content="https://ladygraceofficial.github.io/share-cover.jpg">
+<link rel="canonical" href="https://ladygraceofficial.github.io/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://ladygraceofficial.github.io/#org","name":"Lady Grace","url":"https://ladygraceofficial.github.io/","logo":"https://ladygraceofficial.github.io/images/favicon-512.png","founder":{"@type":"Person","name":"Radwa Mohamed Kamal"}},{"@type":"WebSite","@id":"https://ladygraceofficial.github.io/#site","name":"Lady Grace","url":"https://ladygraceofficial.github.io/","inLanguage":"ar","publisher":{"@id":"https://ladygraceofficial.github.io/#org"}},{"@type":"ItemList","name":"منتجات Lady Grace","itemListElement":[{"@type":"ListItem","position":1,"url":"https://ladygraceofficial.github.io/product-1.html","name":"Lady Grace Black Hoodie"},{"@type":"ListItem","position":2,"url":"https://ladygraceofficial.github.io/product-2.html","name":"Lady Grace Navy Hoodie"},{"@type":"ListItem","position":3,"url":"https://ladygraceofficial.github.io/product-3.html","name":"Lady Grace Grey Hoodie"},{"@type":"ListItem","position":4,"url":"https://ladygraceofficial.github.io/product-4.html","name":"Lady Grace Pink Hoodie"}]}]}</script>
 <style>
 :root{--bg:#ffffff;--panel:#ffffff;--blue:#315f91;--white:#172331;--muted:#68798a;--line:#e4edf5}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#fff;color:#172331;font-family:Arial,Tahoma,sans-serif;line-height:1.7}a{color:inherit;text-decoration:none}.wrap{width:min(1120px,92%);margin:auto}
@@ -350,8 +356,11 @@ function renderView(id,scroll){document.querySelectorAll('.view').forEach(v=>v.c
 /* history routing: every in-site step gets a real browser history entry so the phone back button stays inside the site */
 const VIEW_HASH={products:'#products',productDetail:'#product',cartView:'#cart',checkoutView:'#checkout'};
 function hashFor(id){if(id==='productDetail'&&selectedProduct)return '#product-'+selectedProduct.id;return VIEW_HASH[id]||'#products'}
+const LG_TITLE='Lady Grace | هوديز بريميوم بتصميمات عصرية';
+const LG_DESC='هوديز بريميوم بتصميمات عصرية من Lady Grace — خامة مريحة وتوصيل لكل المحافظات.';
+function lgSeo(p){try{const isP=p&&p.name;const t=isP?(p.name+' - '+p.price+' جنيه | Lady Grace'):LG_TITLE;const d=isP?(((p.desc||p.name)||'').trim()+' - '+p.price+' جنيه. الدفع عند الاستلام والتوصيل لكل المحافظات.'):LG_DESC;document.title=t;const m=document.querySelector('meta[name="description"]');if(m)m.setAttribute('content',d);}catch(e){}}
 function setHash(h,state){try{history.pushState(state||{zia:true},'',h)}catch(e){location.hash=h}}
-function showView(id,opts){const o=opts||{};if(o.push!==false){const h=hashFor(id);if(location.hash!==h)setHash(h,{zia:id,pid:selectedProduct?selectedProduct.id:null})}renderView(id,o.scroll);if(o.about){const el=$('about');if(el)setTimeout(()=>el.scrollIntoView({behavior:'smooth'}),60)}}
+function showView(id,opts){const o=opts||{};if(o.push!==false){const h=hashFor(id);if(location.hash!==h)setHash(h,{zia:id,pid:selectedProduct?selectedProduct.id:null})}renderView(id,o.scroll);lgSeo(id==='productDetail'?selectedProduct:null);if(o.about){const el=$('about');if(el)setTimeout(()=>el.scrollIntoView({behavior:'smooth'}),60)}}
 function applyRoute(){const h=location.hash||'';if(h.indexOf('#product-')===0){const id=Number(h.slice(9));if(id&&products.some(p=>p.id===id)){openProduct(id,{push:false});return}showView('products',{push:false});return}if(h==='#cart'){showView('cartView',{push:false});return}if(h==='#checkout'){showView(cart.length?'checkoutView':'cartView',{push:false});return}if(h==='#about'){showView('products',{push:false,scroll:false,about:true});return}showView('products',{push:false,scroll:h!=='#home'})}
 function goBack(fallback){const st=history.state;if(st&&st.zia){history.back();return}try{history.replaceState({zia:fallback,pid:null},'',hashFor(fallback))}catch(e){}applyRoute()}
 window.addEventListener('popstate',applyRoute);window.addEventListener('hashchange',applyRoute);
