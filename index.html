@@ -250,6 +250,26 @@ footer{background:#14100c;border-top:1px solid rgba(176,138,69,.35);color:#a89a8
 #productDetail .gallery-main.lg-in{animation:detailArt .5s cubic-bezier(.22,.8,.24,1) both}
 @keyframes detailEnter{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
 @keyframes detailArt{from{opacity:0;transform:scale(.955)}to{opacity:1;transform:none}}
+/* ===== showcase card: الصورة مالية الكارت + الخلفية من لون حواف الصورة (2026-12-17) ===== */
+.showcase-frame{padding:0;border:0;min-height:0;display:block;background:var(--cream);transition:background .3s ease}
+.showcase-image{height:clamp(320px,72vw,460px);width:100%;display:block}
+.showcase-image img{width:100%;height:100%;object-fit:contain;display:block}
+.showcase-caption{bottom:0;padding:78px 18px 34px;background:linear-gradient(to top,rgba(20,12,3,.66) 0%,rgba(20,12,3,.46) 24%,rgba(20,12,3,.22) 52%,rgba(20,12,3,.08) 76%,rgba(20,12,3,0) 100%);transition:background .3s ease}
+.showcase-caption strong{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.45)}
+.showcase-caption span{color:#f6e3b4;text-shadow:0 1px 8px rgba(0,0,0,.45)}
+.showcase-frame.on-light .showcase-caption{background:linear-gradient(to top,rgba(var(--edge,255,255,255),.9) 0%,rgba(var(--edge,255,255,255),.78) 26%,rgba(var(--edge,255,255,255),.48) 52%,rgba(var(--edge,255,255,255),.17) 76%,rgba(var(--edge,255,255,255),0) 100%)}
+.showcase-frame.on-light .showcase-caption strong{color:#1d1610;text-shadow:0 0 10px rgba(255,255,255,.95),0 0 22px rgba(255,255,255,.8)}
+.showcase-frame.on-light .showcase-caption span{color:#6f5320;text-shadow:0 0 10px rgba(255,255,255,.95),0 0 22px rgba(255,255,255,.8)}
+.showcase-frame.on-light .showcase-dot{background:rgba(70,55,30,.32)}
+.showcase-frame.on-light .showcase-dot.active{background:var(--gold-2)}
+.showcase-dots{bottom:12px}
+.showcase-arrow{top:50%;transform:translateY(-50%)}
+@media(max-width:760px){
+ .showcase-frame{padding:0;min-height:0}
+ .showcase-image{height:clamp(320px,80vw,420px)}
+ .showcase-caption{padding:64px 14px 30px}
+ .showcase-caption strong{font-size:17px}
+}
 @media(max-width:760px){
  #productGrid{grid-template-columns:1fr;gap:16px;max-width:none;margin-inline:0}
  #productGrid .card{padding:0}
@@ -410,7 +430,7 @@ function renderProducts(){const grid=$('productGrid');grid.innerHTML='';products
 let cardSlideTimers=[];
 function startCardSlideshows(){cardSlideTimers.forEach(t=>clearInterval(t));cardSlideTimers=[];const grid=$('productGrid');if(!grid)return;if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cards=grid.children;products.forEach((p,i)=>{const urls=(p.images||[]).filter(Boolean);if(urls.length<2)return;const img=cards[i]&&cards[i].querySelector('.product-art img');if(!img)return;const valid=[];let left=urls.length;const start=()=>{if(--left)return;const list=urls.filter(u=>valid.indexOf(u)>-1);if(list.length<2)return;let n=0;cardSlideTimers.push(setInterval(()=>{n=(n+1)%list.length;img.classList.add('sliding');setTimeout(()=>{img.src=list[n];img.classList.remove('sliding')},220)},3000))};urls.forEach(u=>{const probe=new Image();probe.onload=()=>{valid.push(u);start()};probe.onerror=start;probe.src=u})})}
 let showcaseIndex=0,showcaseTimer=null;
-function renderShowcase(){const image=$('showcaseImage');if(!image)return;const list=products.filter(p=>Array.isArray(p.images)&&p.images.some(Boolean));const slides=list.length?list:products; if(!slides.length){image.innerHTML='<div class="showcase-fallback"><span>Lady Grace</span></div>';return}showcaseIndex=((showcaseIndex%slides.length)+slides.length)%slides.length;const p=slides[showcaseIndex];const urls=(p.images||[]).filter(Boolean);image.classList.add('changing');setTimeout(()=>{image.innerHTML=urls.length?`<img src="${urls[showcaseIndex%urls.length]}" alt="${p.name||'هودي Lady Grace'}" onerror="this.outerHTML='<div class=\'showcase-fallback\'><span>Lady Grace</span></div>'">`:`<div class="showcase-fallback"><span>Lady Grace</span></div>`;$('showcaseName').textContent=p.name||'Lady Grace Premium';$('showcasePrice').textContent=(p.price!=null?p.price+' جنيه':'ستايلك يبدأ من هنا');$('showcaseDots').innerHTML=slides.map((_,i)=>`<button type="button" class="showcase-dot ${i===showcaseIndex?'active':''}" aria-label="عرض الصورة ${i+1}" data-slide="${i}"></button>`).join('');$('showcaseDots').querySelectorAll('[data-slide]').forEach(b=>b.onclick=()=>{showcaseIndex=Number(b.dataset.slide);renderShowcase();restartShowcase()});image.classList.remove('changing')},160)}
+function renderShowcase(){const image=$('showcaseImage');if(!image)return;const list=products.filter(p=>Array.isArray(p.images)&&p.images.some(Boolean));const slides=list.length?list:products; if(!slides.length){image.innerHTML='<div class="showcase-fallback"><span>Lady Grace</span></div>';return}showcaseIndex=((showcaseIndex%slides.length)+slides.length)%slides.length;const p=slides[showcaseIndex];const urls=(p.images||[]).filter(Boolean);image.classList.add('changing');setTimeout(()=>{image.innerHTML=urls.length?`<img src="${urls[showcaseIndex%urls.length]}" alt="${p.name||'هودي Lady Grace'}" onerror="this.outerHTML='<div class=\'showcase-fallback\'><span>Lady Grace</span></div>'">`:`<div class="showcase-fallback"><span>Lady Grace</span></div>`;const scFrame=image.closest('.showcase-frame')||document.querySelector('.showcase-frame');lgAdaptWhenReady(scFrame,image.querySelector('img'),1,true);$('showcaseName').textContent=p.name||'Lady Grace Premium';$('showcasePrice').textContent=(p.price!=null?p.price+' جنيه':'ستايلك يبدأ من هنا');$('showcaseDots').innerHTML=slides.map((_,i)=>`<button type="button" class="showcase-dot ${i===showcaseIndex?'active':''}" aria-label="عرض الصورة ${i+1}" data-slide="${i}"></button>`).join('');$('showcaseDots').querySelectorAll('[data-slide]').forEach(b=>b.onclick=()=>{showcaseIndex=Number(b.dataset.slide);renderShowcase();restartShowcase()});image.classList.remove('changing')},160)}
 function restartShowcase(){if(showcaseTimer)clearInterval(showcaseTimer);showcaseTimer=setInterval(()=>{showcaseIndex++;renderShowcase()},3200)}
 $('showcasePrev').onclick=()=>{showcaseIndex--;renderShowcase();restartShowcase()};$('showcaseNext').onclick=()=>{showcaseIndex++;renderShowcase();restartShowcase()};
 function cartQty(){return cart.reduce((n,x)=>n+x.qty,0)}
