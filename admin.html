@@ -88,6 +88,8 @@ textarea{min-height:70px;resize:vertical}
   var SLOTS = ['وش','ضهر','جنب'];
   var HERO_MAX = 4;          // أقصى عدد صور/فيديوهات في الهيرو
   var HERO_FILE = 'hero-media.js';
+  var VIDEO_MAX_MB = 50;     // أقصى حجم للفيديو الواحد (ميجا) — GitHub بيرفض أي ملف أكبر من ١٠٠ ميجا
+  var VIDEO_MAX = VIDEO_MAX_MB * 1024 * 1024;
 
   var app = document.getElementById('app');
   var bar = document.getElementById('bar');
@@ -344,7 +346,7 @@ textarea{min-height:70px;resize:vertical}
       +   '</div>'
       +   '<input type="file" accept="image/*" id="heroImgFile" style="display:none">'
       +   '<input type="file" accept="video/*" id="heroVidFile" style="display:none">'
-      +   '<p class="note" style="margin:8px 0 0">الصورة بتتصغّر لوحدها. الفيديو خليه ٥–١٥ ثانية، أقل من ٢٠ ميجا، وأفضل صيغة MP4.</p>'
+      +   '<p class="note" style="margin:8px 0 0">الصورة بتتصغّر لوحدها. الفيديو لغاية ' + VIDEO_MAX_MB + ' ميجا (أحسن صيغة MP4، ويفضّل ١٥–٣٠ ثانية). الفيديو الكبير بياخد وقت في الرفع، سيب الصفحة مفتوحة.</p>'
       + '</div>'
       + (cards || '<div class="card center">مفيش صور مرفوعة. الموقع دلوقتي بيستخدم صورة الهودي الأصلية.</div>')
       + '<p class="note">العدد الحالي: ' + items.length + ' من ' + HERO_MAX + '. أي تغيير بيتحفظ على الموقع على طول، والموقع بياخد دقيقة تقريبًا لحد ما يتحدّث.</p>'
@@ -386,24 +388,94 @@ textarea{min-height:70px;resize:vertical}
     catch (e) { handleSaveError(e); }
   }
 
+  /* ---------- رفع الفيديو: base64 على دفعات + شريط تقدّم ---------- */
+  function mb(n){ return Math.round(n / 1048576); }
+
+  function bytesToB64(bytes){
+    var s = '', STEP = 8192;
+    for (var i = 0; i < bytes.length; i += STEP) s += String.fromCharCode.apply(null, bytes.subarray(i, i + STEP));
+    return btoa(s);
+  }
+
+  function progressScreen(title){
+    app.innerHTML = '<div class="card">'
+      + '<p class="pname" style="margin:0 0 8px">' + esc(title) + '</p>'
+      + '<div style="height:10px;border-radius:999px;background:#eef5fd;overflow:hidden">'
+      +   '<div id="pgBar" style="height:100%;width:0;background:var(--blue);transition:width .2s"></div>'
+      + '</div>'
+      + '<p class="note" id="pgTxt" style="margin:8px 0 0">٠٪</p>'
+      + '<p class="note" style="margin:6px 0 0">سيب الصفحة مفتوحة لحد ما تخلص.</p>'
+      + '</div>';
+  }
+  function setProgress(p, label){
+    var b = el('pgBar'), t = el('pgTxt');
+    var pct = Math.max(0, Math.min(100, Math.round(p * 100)));
+    if (b) b.style.width = pct + '%';
+    if (t) t.textContent = label || (pct + '٪');
+  }
+
+  function xhrPut(url, body, onProgress){
+    return new Promise(function(res, rej){
+      var x = new XMLHttpRequest();
+      x.open('PUT', url, true);
+      x.setRequestHeader('Authorization', 'Bearer ' + state.token);
+      x.setRequestHeader('Accept', 'application/vnd.github+json');
+      x.setRequestHeader('Content-Type', 'application/json');
+      x.upload.onprogress = function(e){ if (onProgress && e.lengthComputable && e.total) onProgress(e.loaded / e.total); };
+      x.onload = function(){
+        if (x.status === 401 || x.status === 403) { var e1 = new Error('auth'); e1.code = 'auth'; return rej(e1); }
+        if (x.status === 409 || x.status === 422) { var e2 = new Error('conflict'); e2.code = 'conflict'; return rej(e2); }
+        if (x.status < 200 || x.status >= 300) { var e3 = new Error('http ' + x.status); e3.code = 'http'; return rej(e3); }
+        res(x.responseText);
+      };
+      x.onerror = function(){ var e4 = new Error('net'); e4.code = 'http'; rej(e4); };
+      x.ontimeout = function(){ var e5 = new Error('timeout'); e5.code = 'http'; rej(e5); };
+      x.send(body);
+    });
+  }
+
+  // يرفع ملف كبير على GitHub من غير ما يقراه كله في الذاكرة مرة واحدة
+  async function ghPutBig(path, file, message, onProgress){
+    var CH = 3 * 1024 * 1024;   // مضاعف ٣ عشان كل دفعة تتشفّر base64 لوحدها صح
+    var parts = ['{"message":' + JSON.stringify(message) + ',"branch":' + JSON.stringify(BRANCH) + ',"content":"'];
+    var off = 0;
+    while (off < file.size){
+      var slice = file.slice(off, Math.min(off + CH, file.size));
+      parts.push(bytesToB64(new Uint8Array(await slice.arrayBuffer())));
+      off += CH;
+      if (onProgress) onProgress(0.5 * Math.min(1, off / file.size));
+      await new Promise(function(r){ setTimeout(r, 0); });
+    }
+    parts.push('"}');
+    var body = new Blob(parts, { type: 'application/json' });
+    parts = null;
+    await xhrPut(API + path, body, function(p){ if (onProgress) onProgress(0.5 + 0.5 * p); });
+    return true;
+  }
+
   async function uploadHero(file, kind){
     var items = state.hero || [];
     if (items.length >= HERO_MAX) { alert('الحد ' + HERO_MAX + ' عناصر. احذف واحد الأول.'); return; }
-    if (kind === 'video' && file.size > 20 * 1024 * 1024) {
-      alert('الفيديو كبير (' + Math.round(file.size / 1048576) + ' ميجا). خليه أقل من ٢٠ ميجا.');
+    if (kind === 'video' && file.size > VIDEO_MAX) {
+      alert('الفيديو ' + mb(file.size) + ' ميجا، والحد ' + VIDEO_MAX_MB + ' ميجا.\n'
+        + 'صغّره من تطبيق الكاميرا (١٥–٣٠ ثانية و١٠٨٠p) أو من أي برنامج ضغط، وجرّب تاني.');
       return;
     }
     busy(kind === 'video' ? 'بنرفع الفيديو… ممكن ياخد دقيقة' : 'بنرفع الصورة…');
     try {
       var path;
       if (kind === 'video') {
-        var dataUrl = await readAsDataURL(file);
-        var b64 = String(dataUrl).split(',')[1] || '';
         var m = String(file.name || '').match(/\.(mp4|webm|mov|m4v|ogg)$/i);
         var ext = m ? m[1].toLowerCase() : 'mp4';
-        path = 'images/hero/v-' + shortHash(b64.slice(0, 4000)) + '-' + Math.round(file.size / 1024) + '.' + ext;
+        progressScreen('بنرفع الفيديو (' + mb(file.size) + ' ميجا)…');
+        setProgress(0, 'بنجهّز الفيديو…');
+        var headSlice = file.slice(0, Math.min(3 * 1024 * 1024, file.size));
+        var firstB64 = bytesToB64(new Uint8Array(await headSlice.arrayBuffer()));
+        path = 'images/hero/v-' + shortHash(firstB64.slice(0, 4000)) + '-' + Math.round(file.size / 1024) + '.' + ext;
         var ex = await ghGet(path);
-        if (!ex) await ghPut(path, b64, 'Lady Grace admin: فيديو هيرو ' + path, null);
+        if (!ex) await ghPutBig(path, file, 'Lady Grace admin: فيديو هيرو ' + path, function(p){
+          setProgress(p, p < 0.99 ? 'بنرفع… ' + Math.round(p * 100) + '٪' : 'بنحفظ على الموقع…');
+        });
       } else {
         var small = await fileToCompressed(file, 1600);
         path = 'images/hero/h-' + shortHash(small.base64.slice(0, 4000)) + '.' + small.ext;
@@ -416,7 +488,7 @@ textarea{min-height:70px;resize:vertical}
     } catch (e) {
       if (e.code === 'auth') { handleSaveError(e); return; }
       renderHero('');
-      alert('مش قادرين نرفع الملف. جرّب تاني (ولو فيديو، جرّب واحد أصغر).');
+      alert('مش قادرين نرفع الملف. جرّب تاني على نت أحسن (ولو فيديو، جرّب واحد أصغر).');
     }
   }
 
