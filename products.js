@@ -34,6 +34,7 @@ window.ZIA_PRODUCTS = [
     "price": 800,
     "tag": "جديد",
     "desc": "هودي كحلي بتصميم هادي",
+    "detailDesc": "",
     "sizes": [
       "S",
       "M",
