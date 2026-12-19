@@ -86,6 +86,7 @@ window.ZIA_PRODUCTS = [
     "price": 800,
     "tag": "مميز",
     "desc": "هودي بينك بلون جريء",
+    "detailDesc": "",
     "sizes": [
       "S",
       "M",
