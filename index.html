@@ -286,6 +286,19 @@ footer{background:#14100c;border-top:1px solid rgba(176,138,69,.35);color:#a89a8
 @media(prefers-reduced-motion:reduce){#productDetail.view.active,#productDetail .gallery-main.lg-in{animation:none!important}#productGrid .card.card-press{transform:none}}
 
 </style>
+<style>
+/* عرض صورة المنتج كاملة (لايت بوكس) */
+.lg-lb{position:fixed;inset:0;z-index:9999;background:rgba(18,14,9,.94);opacity:0;pointer-events:none;transition:opacity .22s ease}
+.lg-lb.on{opacity:1;pointer-events:auto}
+.lg-lb-stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;touch-action:pan-y;overflow:hidden}
+.lg-lb-stage img{max-width:96%;max-height:92%;object-fit:contain;user-select:none;-webkit-user-drag:none;cursor:zoom-out}
+.lg-lb-count{position:absolute;top:14px;left:50%;transform:translateX(-50%);color:#fff;font:600 13px/1.6 "Cairo",Tahoma,Arial,sans-serif;background:rgba(0,0,0,.4);padding:3px 12px;border-radius:999px;direction:ltr}
+.lg-lb-x{position:absolute;top:12px;right:12px;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:20px;line-height:1;cursor:pointer}
+.lg-lb-nav{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:30px;line-height:1;cursor:pointer}
+.lg-lb-prev{right:10px}
+.lg-lb-next{left:10px}
+@media(max-width:760px){.lg-lb-stage img{max-width:100%;max-height:86%}.lg-lb-nav{width:40px;height:40px;font-size:26px}.lg-lb-x{width:36px;height:36px;font-size:18px}}
+</style>
 </head>
 <body>
 <header><div class="wrap nav"><div class="logo-block"><a class="brand-wordmark" href="#" aria-label="Lady Grace"><img src="images/lady-grace-wordmark.png" alt="Lady Grace" width="477" height="163"></a><span class="owner-credit">Owner: Radwa Mohamed Kamal</span></div><nav class="links"><a href="#home">الرئيسية</a><a href="#products">المنتجات</a><a href="#about">من نحن</a><a href="https://wa.me/201271449413" target="_blank" rel="noopener">اتصل بنا</a></nav><button class="navbtn" type="button" onclick="showView('cartView')">🛒 السلة</button></div></header>
@@ -570,7 +583,88 @@ function initHeroSlides(){
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleNext()});
   show(0);
 }
-renderProducts();renderShowcase();restartShowcase();initHeroSlides();
+/* ===== عرض صورة المنتج كاملة: دوس على الصورة الكبيرة تفتح، وقلّب بين الصور وهي مفتوحة ===== */
+let lgLbIndex=0,lgLbPics=[],lgLbEl=null;
+function lgLbCurrentIndex(){
+  const thumbs=[...document.querySelectorAll('#galleryThumbs .thumb')];
+  const i=thumbs.findIndex(t=>t.classList.contains('active'));
+  return i<0?0:i;
+}
+function lgLbBuild(){
+  if(lgLbEl)return lgLbEl;
+  const d=document.createElement('div');
+  d.id='lgLightbox';d.className='lg-lb';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','صورة المنتج كاملة');
+  d.innerHTML='<div class="lg-lb-stage" id="lgLbStage"><img id="lgLbImg" alt="صورة المنتج"></div>'
+    +'<div class="lg-lb-count" id="lgLbCount"></div>'
+    +'<button type="button" class="lg-lb-x" id="lgLbClose" aria-label="إغلاق">✕</button>'
+    +'<button type="button" class="lg-lb-nav lg-lb-prev" id="lgLbPrev" aria-label="الصورة السابقة">‹</button>'
+    +'<button type="button" class="lg-lb-nav lg-lb-next" id="lgLbNext" aria-label="الصورة التالية">›</button>';
+  document.body.appendChild(d);
+  d.querySelector('#lgLbClose').onclick=function(e){e.stopPropagation();lgLbClose()};
+  d.querySelector('#lgLbPrev').onclick=function(e){e.stopPropagation();lgLbStep(-1)};
+  d.querySelector('#lgLbNext').onclick=function(e){e.stopPropagation();lgLbStep(1)};
+  const stage=d.querySelector('#lgLbStage');
+  stage.onclick=function(e){if(e.target.id==='lgLbStage')lgLbClose()};
+  let sx=0,sy=0,down=false;
+  const start=function(x,y){sx=x;sy=y;down=true};
+  const end=function(x,y){
+    if(!down)return;down=false;
+    const dx=x-sx,dy=y-sy;
+    if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy))lgLbStep(dx<0?1:-1);
+  };
+  stage.addEventListener('touchstart',function(e){const t=e.changedTouches[0];start(t.clientX,t.clientY)},{passive:true});
+  stage.addEventListener('touchend',function(e){const t=e.changedTouches[0];end(t.clientX,t.clientY)},{passive:true});
+  stage.addEventListener('pointerdown',function(e){if(e.pointerType==='mouse')start(e.clientX,e.clientY)});
+  stage.addEventListener('pointerup',function(e){if(e.pointerType==='mouse')end(e.clientX,e.clientY)});
+  lgLbEl=d;return d;
+}
+function lgLbUpdate(){
+  if(!lgLbEl||!lgLbPics.length)return;
+  const img=lgLbEl.querySelector('#lgLbImg');
+  img.src=lgLbPics[lgLbIndex];
+  img.alt=(selectedProduct&&selectedProduct.name)||'صورة المنتج';
+  lgLbEl.querySelector('#lgLbCount').textContent=(lgLbIndex+1)+' / '+lgLbPics.length;
+  const many=lgLbPics.length>1;
+  lgLbEl.querySelector('#lgLbPrev').style.display=many?'':'none';
+  lgLbEl.querySelector('#lgLbNext').style.display=many?'':'none';
+}
+function lgLbOpen(i){
+  if(!selectedProduct)return;
+  const pics=(selectedProduct.images||[]).filter(Boolean);
+  if(!pics.length)return;
+  lgLbPics=pics;
+  lgLbIndex=Math.max(0,Math.min(Number(i)||0,pics.length-1));
+  lgLbBuild();lgLbUpdate();
+  lgLbEl.classList.add('on');
+  document.body.style.overflow='hidden';
+}
+function lgLbStep(d){
+  if(lgLbPics.length<2)return;
+  lgLbIndex=(lgLbIndex+d+lgLbPics.length)%lgLbPics.length;
+  lgLbUpdate();
+  const t=document.querySelectorAll('#galleryThumbs .thumb')[lgLbIndex];
+  if(t)t.click();
+}
+function lgLbClose(){
+  if(!lgLbEl)return;
+  lgLbEl.classList.remove('on');
+  document.body.style.overflow='';
+}
+function lgInitLightbox(){
+  document.addEventListener('click',function(e){
+    if(!e.target.closest)return;
+    if(!e.target.closest('#galleryMain'))return;
+    if(!selectedProduct)return;
+    lgLbOpen(lgLbCurrentIndex());
+  });
+  document.addEventListener('keydown',function(e){
+    if(!lgLbEl||!lgLbEl.classList.contains('on'))return;
+    if(e.key==='Escape')lgLbClose();
+    else if(e.key==='ArrowLeft')lgLbStep(1);
+    else if(e.key==='ArrowRight')lgLbStep(-1);
+  });
+}
+renderProducts();lgInitLightbox();renderShowcase();restartShowcase();initHeroSlides();
 loadCart();
 renderGovernorates();
 syncCartBadge();
