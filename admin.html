@@ -278,11 +278,13 @@ textarea{min-height:70px;resize:vertical}
       var o = { type: m.type === 'video' ? 'video' : 'image', src: String(m.src) };
       if (m.mobile) o.mobile = String(m.mobile);
       if (m.alt) o.alt = String(m.alt);
+      var sec = Number(m.seconds);
+      if (isFinite(sec) && sec > 0) o.seconds = Math.min(120, Math.max(1, Math.round(sec)));
       return o;
     });
   }
   function heroFileText(list){
-    var head = '/*\n Lady Grace — صور وفيديوهات الهيرو (أول الصفحة).\n الملف ده بيتكتب من صفحة الإدارة admin.html، ولو عدّلت فيه بإيدك برضه شغّال.\n كل عنصر: type ("image" أو "video") · src (مسار الملف أو لينك) · mobile (صورة الموبايل، اختياري) · alt (وصف، اختياري)\n الترتيب هنا هو ترتيب الظهور. لو القايمة فاضية، الموقع بيرجع لصورة الهودي الأصلية.\n*/\n';
+    var head = '/*\n Lady Grace — صور وفيديوهات الهيرو (أول الصفحة).\n الملف ده بيتكتب من صفحة الإدارة admin.html، ولو عدّلت فيه بإيدك برضه شغّال.\n كل عنصر: type ("image" أو "video") · src (مسار الملف أو لينك) · mobile (صورة الموبايل، اختياري) · alt (وصف، اختياري) · seconds (مدة الظهور بالثواني، اختياري — فاضي = ٥ ثواني)\n الترتيب هنا هو ترتيب الظهور. لو القايمة فاضية، الموقع بيرجع لصورة الهودي الأصلية.\n*/\n';
     return head + 'window.LG_HERO_MEDIA = ' + JSON.stringify(list, null, 2) + ';\n';
   }
   async function loadHero(){
@@ -329,6 +331,10 @@ textarea{min-height:70px;resize:vertical}
         + '<div class="pthumb" style="width:84px;height:64px;flex:none">' + thumb + '</div>'
         + '<div style="min-width:0;flex:1"><div class="pname">' + (m.type === 'video' ? 'فيديو' : 'صورة') + ' ' + (i + 1) + '</div>'
         + '<div class="pmeta" style="direction:ltr;text-align:left;word-break:break-all;font-size:11.5px">' + esc(m.src) + '</div></div>'
+        + '</div>'
+        + '<div class="row" style="margin-top:9px;gap:8px">'
+        +   '<label class="pmeta" for="hsec' + i + '" style="flex:1;font-weight:700;color:var(--navy)">مدة الظهور بالثواني <span style="font-weight:400">— فاضي = ٥ ثواني</span></label>'
+        +   '<input id="hsec' + i + '" class="input" data-hsec="' + i + '" type="text" inputmode="numeric" autocomplete="off" value="' + (m.seconds ? esc(String(m.seconds)) : '') + '" placeholder="٥" style="width:78px;flex:none;text-align:center;padding:8px">'
         + '</div><div class="actions">'
         +   '<button type="button" class="btn ghost sm" data-hup="' + i + '"' + (i === 0 ? ' disabled' : '') + '>↑ فوق</button>'
         +   '<button type="button" class="btn ghost sm" data-hdown="' + i + '"' + (i === items.length - 1 ? ' disabled' : '') + '>↓ تحت</button>'
@@ -339,6 +345,7 @@ textarea{min-height:70px;resize:vertical}
     app.innerHTML =
       '<h1>صور الهيرو</h1>'
       + '<p class="sub">الصور والفيديوهات اللي بتطلع وتنزل في أول الموقع، بدل اللوجو القديم. من عنصر واحد لـ' + HERO_MAX + '، وبيتبدلوا لوحدهم على الموقع.</p>'
+      + '<p class="note" style="margin:0 0 12px">مدة الظهور: اكتب عدد الثواني جنب كل صورة أو فيديو. لو سيبتها فاضية بيتعرض ٥ ثواني وبعدين يتغيّر لوحده. عايز الفيديو يتعرض كامل؟ اكتب طوله بالثواني.</p>'
       + (flash ? '<p class="ok" style="margin:0 0 10px">' + esc(flash) + '</p>' : '')
       + '<div class="card">'
       +   '<div class="row">'
@@ -369,6 +376,7 @@ textarea{min-height:70px;resize:vertical}
     app.querySelectorAll('[data-hup]').forEach(function(b){ b.onclick = function(){ heroMove(Number(b.dataset.hup), -1); }; });
     app.querySelectorAll('[data-hdown]').forEach(function(b){ b.onclick = function(){ heroMove(Number(b.dataset.hdown), 1); }; });
     app.querySelectorAll('[data-hdel]').forEach(function(b){ b.onclick = function(){ heroRemove(Number(b.dataset.hdel)); }; });
+    app.querySelectorAll('[data-hsec]').forEach(function(inp){ inp.onchange = function(){ heroSetSeconds(Number(inp.dataset.hsec), inp.value); }; });
   }
 
   async function heroMove(i, dir){
@@ -386,6 +394,26 @@ textarea{min-height:70px;resize:vertical}
     arr.splice(i, 1);
     busy('بيتحفظ…');
     try { await saveHero('Lady Grace admin: حذف عنصر من الهيرو'); heroScreen('اتحفظ ✔'); }
+    catch (e) { handleSaveError(e); }
+  }
+
+  function heroSecondsValue(raw){
+    var v = String(raw == null ? '' : raw).trim();
+    if (!v) return null;
+    v = v.replace(/[\u0660-\u0669]/g, function(d){ return String(d.charCodeAt(0) - 0x0660); })
+         .replace(/[\u06F0-\u06F9]/g, function(d){ return String(d.charCodeAt(0) - 0x06F0); })
+         .replace(/[^0-9.]/g, '');
+    var n = Number(v);
+    if (!isFinite(n) || n <= 0) return null;
+    return Math.min(120, Math.max(1, Math.round(n)));
+  }
+  async function heroSetSeconds(i, raw){
+    var arr = state.hero || [];
+    if (!arr[i]) return;
+    var sec = heroSecondsValue(raw);
+    if (sec) arr[i].seconds = sec; else delete arr[i].seconds;
+    busy('بيتحفظ…');
+    try { await saveHero('Lady Grace admin: مدة عرض الهيرو'); renderHero('اتحفظ ✔'); }
     catch (e) { handleSaveError(e); }
   }
 

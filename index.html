@@ -521,10 +521,15 @@ function initVisitCounter(){
    العناصر بتتكتب في hero-media.js من لوحة الإدارة admin.html
    ============================================================ */
 let heroSlideTimer=null,heroSlideIndex=0;
+const HERO_DEFAULT_SECONDS=5; /* لو خانة المدة فاضية في اللوحة، العنصر بيتعرض ٥ ثواني */
+function heroSeconds(v){
+  const n=Number(v);
+  return (isFinite(n)&&n>0)?Math.min(n,120):HERO_DEFAULT_SECONDS;
+}
 function heroMediaItems(){
   const raw=(window.LG_HERO_MEDIA&&Array.isArray(window.LG_HERO_MEDIA))?window.LG_HERO_MEDIA:[];
-  const list=raw.map(m=>(m&&m.src)?{type:(m.type==='video'?'video':'image'),src:String(m.src),mobile:(m.mobile?String(m.mobile):''),alt:(m.alt?String(m.alt):'هوديز Lady Grace')}:null).filter(Boolean);
-  return list.length?list:[{type:'image',src:'images/hero-hoodies-wide.webp',mobile:'images/hero-hoodies-phone.webp',alt:'هوديز Lady Grace بالأربع ألوان'}];
+  const list=raw.map(m=>(m&&m.src)?{type:(m.type==='video'?'video':'image'),src:String(m.src),mobile:(m.mobile?String(m.mobile):''),alt:(m.alt?String(m.alt):'هوديز Lady Grace'),seconds:heroSeconds(m.seconds)}:null).filter(Boolean);
+  return list.length?list:[{type:'image',src:'images/hero-hoodies-wide.webp',mobile:'images/hero-hoodies-phone.webp',alt:'هوديز Lady Grace بالأربع ألوان',seconds:HERO_DEFAULT_SECONDS}];
 }
 function heroEsc(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function initHeroSlides(){
@@ -547,17 +552,23 @@ function initHeroSlides(){
     if(!v)return;
     try{if(on){v.currentTime=0;const p=v.play();if(p&&p.catch)p.catch(()=>{})}else{v.pause()}}catch(e){}
   }
+  /* مدة كل عنصر: seconds من hero-media.js، ولو مش موجودة أو فاضية = ٥ ثواني */
+  function scheduleNext(){
+    if(heroSlideTimer){clearTimeout(heroSlideTimer);heroSlideTimer=null}
+    if(slides.length<2||calm)return;
+    const secs=heroSeconds(list[heroSlideIndex]&&list[heroSlideIndex].seconds);
+    heroSlideTimer=setTimeout(()=>{
+      if(document.hidden||(hero&&hero.style.display==='none')){scheduleNext();return}
+      show(heroSlideIndex+1);
+    },Math.round(secs*1000));
+  }
   function show(i){
     heroSlideIndex=((i%slides.length)+slides.length)%slides.length;
     slides.forEach((s,n)=>{const on=n===heroSlideIndex;s.classList.toggle('on',on);playSlide(s,on)});
+    scheduleNext();
   }
-  function tick(){
-    if(document.hidden)return;
-    if(hero&&hero.style.display==='none')return;
-    show(heroSlideIndex+1);
-  }
-  if(slides.length>1&&!calm){if(heroSlideTimer)clearInterval(heroSlideTimer);heroSlideTimer=setInterval(tick,5000)}
-  playSlide(slides[0],true);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleNext()});
+  show(0);
 }
 renderProducts();renderShowcase();restartShowcase();initHeroSlides();
 loadCart();
