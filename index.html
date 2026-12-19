@@ -679,7 +679,7 @@ function lgInitLightbox(){
     if(lgLbHistory&&lgLbEl&&lgLbEl.classList.contains('on')){
       const keep=lgLbIndex;
       lgLbClose(true);
-      lgLbRestore=keep;
+      lgLbSelect(keep);
       return;
     }
     if(lgLbRestore>=0){
