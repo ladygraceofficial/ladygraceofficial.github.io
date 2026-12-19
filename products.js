@@ -26,7 +26,8 @@ window.ZIA_PRODUCTS = [
       "images/p1-front-1blv6gb.webp",
       "images/hoodie-black-back.webp",
       "images/hoodie-black-side.webp"
-    ]
+    ],
+    "soldOut": true
   },
   {
     "id": 2,
