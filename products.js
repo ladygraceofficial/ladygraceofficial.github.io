@@ -60,6 +60,7 @@ window.ZIA_PRODUCTS = [
     "price": 800,
     "tag": "جديد",
     "desc": "هودي رمادي يناسب كل يوم",
+    "detailDesc": "",
     "sizes": [
       "S",
       "M",
