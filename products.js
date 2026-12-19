@@ -78,7 +78,8 @@ window.ZIA_PRODUCTS = [
       "images/hoodie-grey-front.webp",
       "images/hoodie-grey-back.webp",
       "images/hoodie-grey-side.webp"
-    ]
+    ],
+    "soldOut": true
   },
   {
     "id": 4,
