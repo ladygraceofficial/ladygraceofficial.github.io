@@ -41,7 +41,7 @@ textarea{min-height:70px;resize:vertical}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{border:1px solid #cddbe7;background:#fff;border-radius:8px;padding:7px 12px;font:inherit;cursor:pointer}
 .chip.on{border:2px solid var(--blue);background:#eef7ff;color:#075a9d;font-weight:700}
-.imgslot{border:1px dashed #c9d8e6;border-radius:12px;padding:8px;text-align:center;background:#fbfdff}
+.imgslot{border:1px dashed #c9d8e6;border-radius:12px;padding:8px;text-align:center;background:#fff}
 .imgslot .prev{height:96px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:8px;background:#f2f8ff;margin-bottom:6px}
 .imgslot .prev img{max-width:100%;max-height:96px}
 .imgslot .lbl{font-size:12.5px;color:var(--muted)}
@@ -525,25 +525,25 @@ textarea{min-height:70px;resize:vertical}
   function siteBase(){
     return (REPO === OWNER + '.github.io') ? ('https://' + OWNER + '.github.io/') : ('https://' + OWNER + '.github.io/' + REPO + '/');
   }
-  var PP_CSS = ':root{--blue:#315f91;--ink:#172331;--muted:#68798a;--line:#e4edf5}'
-    + '*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font-family:Arial,Tahoma,sans-serif;line-height:1.7}a{color:inherit}.w{width:min(1080px,92%);margin:auto}'
+  var PP_CSS = ':root{--gold:#b08a45;--gold2:#8a6a2e;--cream:#faf4e8;--blue:#b08a45;--ink:#241d14;--muted:#8b7d68;--line:rgba(176,138,69,.25)}'
+    + '*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:Arial,Tahoma,sans-serif;line-height:1.7}a{color:inherit}.w{width:min(1080px,92%);margin:auto}'
     + 'header{border-bottom:1px solid var(--line);background:#fffffff2;position:sticky;top:0;z-index:5}.hd{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0}.hd img{height:46px;width:auto;display:block}'
-    + '.hd nav{display:flex;gap:18px;font-size:14px}.hd nav a{color:#26384a;text-decoration:none}.crumbs{font-size:13px;color:var(--muted);padding:14px 0 0}.crumbs a{color:var(--muted);text-decoration:none}'
-    + '.grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start;padding:18px 0 10px}.photo{border:1px solid var(--line);border-radius:16px;background:#fbfdff;display:flex;align-items:center;justify-content:center;overflow:hidden;aspect-ratio:5/6}'
-    + '.photo img{width:100%;height:100%;object-fit:contain}h1{font-size:clamp(24px,4vw,34px);margin:6px 0 4px}.price{font-size:26px;font-weight:bold;color:var(--blue)}.desc{color:#526476;margin:10px 0 0}'
-    + '.facts{list-style:none;padding:0;margin:18px 0;display:grid;gap:8px;font-size:14px;color:#3d5163}.facts li:before{content:"\\2713";color:var(--blue);margin-left:8px;font-weight:bold}'
-    + '.cta{display:block;text-align:center;background:var(--blue);color:#fff;text-decoration:none;padding:14px 20px;border-radius:12px;font-weight:bold;font-size:17px}'
-    + '.wa{display:block;text-align:center;margin-top:10px;border:1px solid var(--line);background:#f5faff;color:#1769ad;text-decoration:none;padding:12px 20px;border-radius:12px;font-weight:bold;font-size:15px}'
+    + '.hd nav{display:flex;gap:18px;font-size:14px}.hd nav a{color:#3b3126;text-decoration:none}.crumbs{font-size:13px;color:var(--muted);padding:14px 0 0}.crumbs a{color:var(--muted);text-decoration:none}'
+    + '.grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start;padding:18px 0 10px}.photo{border:1px solid var(--line);border-radius:16px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;aspect-ratio:5/6}'
+    + '.photo img{width:100%;height:100%;object-fit:contain}h1{font-size:clamp(24px,4vw,34px);margin:6px 0 4px}.price{font-size:26px;font-weight:bold;color:var(--gold2)}.desc{color:#6b5b48;margin:10px 0 0}'
+    + '.facts{list-style:none;padding:0;margin:18px 0;display:grid;gap:8px;font-size:14px;color:#5a4a35}.facts li:before{content:"\\2713";color:var(--blue);margin-left:8px;font-weight:bold}'
+    + '.cta{display:block;text-align:center;background:var(--blue);color:#fff;text-decoration:none;padding:14px 20px;border-radius:12px;font-weight:bold;font-size:17px}.cta.sold{opacity:.62;cursor:not-allowed}'
+    + '.wa{display:block;text-align:center;margin-top:10px;border:1px solid var(--line);background:#fff;color:var(--gold2);text-decoration:none;padding:12px 20px;border-radius:12px;font-weight:bold;font-size:15px}'
     + '.more{border-top:1px solid var(--line);margin-top:26px;padding:20px 0}.more h2{font-size:18px;margin:0 0 12px}.more ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}'
-    + '.more a{display:block;border:1px solid var(--line);border-radius:10px;padding:12px;text-decoration:none;color:var(--ink);font-size:14px;background:#fbfdff}.more b{display:block;font-size:13px;color:var(--blue);margin-top:4px}'
-    + 'footer{border-top:1px solid var(--line);margin-top:30px;padding:18px 0;color:var(--muted);font-size:13px;background:#fbfdff;text-align:center}'
+    + '.more a{display:block;border:1px solid var(--line);border-radius:10px;padding:12px;text-decoration:none;color:var(--ink);font-size:14px;background:#fff}.more b{display:block;font-size:13px;color:var(--blue);margin-top:4px}'
+    + 'footer{border-top:1px solid var(--line);margin-top:30px;padding:18px 0;color:var(--muted);font-size:13px;background:#fff;text-align:center}'
     + '@media(max-width:760px){.grid{grid-template-columns:1fr;gap:16px}.photo{aspect-ratio:1/1}.more ul{grid-template-columns:1fr}.hd nav{display:none}}';
 
   /* بصمة بيانات المنتج — بنقارنها بالصفحة الموجودة قبل ما نكتبها من جديد */
   function seoMarker(p){
     return '<!--lg-seo:' + JSON.stringify({
       id: Number(p.id), name: p.name || '', price: Number(p.price) || 0,
-      desc: p.desc || '', images: (p.images || []).filter(Boolean)
+      desc: p.desc || '', images: (p.images || []).filter(Boolean), sold: !!p.soldOut
     }) + '-->';
   }
   function productPageHtml(p){
@@ -555,11 +555,11 @@ textarea{min-height:70px;resize:vertical}
     var detail = String(p.detailDesc || desc).trim();
     var sizes = (p.sizes && p.sizes.length ? p.sizes : ['S', 'M', 'L', 'XL', 'XXL']).join('، ');
     var imgs = (p.images || []).filter(Boolean);
-    var img = imgs[0] || 'share-cover.jpg';
+    var img = imgs[0] || 'share-cover-v3.jpg';
     var abs = imgs.map(function(i){ return i.indexOf('http') === 0 ? i : base + i; });
-    if (!abs.length) abs = [base + 'share-cover.jpg'];
+    if (!abs.length) abs = [base + 'share-cover-v3.jpg'];
     var canon = base + 'product-' + pid + '.html';
-    var share = base + 'share-product-' + pid + '.jpg';
+    var share = base + 'share-product-' + pid + '-v3.jpg';
     var title = name + ' - ' + price + ' جنيه | Lady Grace';
     var metadesc = desc + '. ' + name + ' بـ' + price + ' جنيه، خامة مريحة ودفع عند الاستلام وتوصيل لكل المحافظات.';
     var ogdesc = desc + ' - ' + price + ' جنيه. الدفع عند الاستلام والتوصيل لكل المحافظات.';
@@ -583,7 +583,7 @@ textarea{min-height:70px;resize:vertical}
       + '<meta name="description" content="' + esc(metadesc) + '">\n'
       + '<meta name="robots" content="index,follow,max-image-preview:large">\n'
       + '<link rel="canonical" href="' + esc(canon) + '">\n'
-      + '<meta name="theme-color" content="#315f91">\n'
+      + '<meta name="theme-color" content="#b08a45">\n'
       + '<link rel="icon" type="image/png" sizes="512x512" href="images/favicon-512.png">\n'
       + '<link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">\n'
       + '<link rel="apple-touch-icon" href="images/apple-touch-icon.png">\n'
@@ -599,7 +599,7 @@ textarea{min-height:70px;resize:vertical}
       + '<meta property="og:locale" content="ar_EG">\n'
       + '<meta property="product:price:amount" content="' + esc(price) + '">\n'
       + '<meta property="product:price:currency" content="EGP">\n'
-      + '<meta property="product:availability" content="in stock">\n'
+      + '<meta property="product:availability" content="' + (p.soldOut ? 'out of stock' : 'in stock') + '">\n'
       + '<meta name="twitter:card" content="summary_large_image">\n'
       + '<meta name="twitter:title" content="' + esc(title) + '">\n'
       + '<meta name="twitter:description" content="' + esc(ogdesc) + '">\n'
@@ -614,7 +614,7 @@ textarea{min-height:70px;resize:vertical}
       + '<div class="price" id="ppPrice">' + esc(price) + ' جنيه</div>\n'
       + '<p class="desc" id="ppDesc">' + esc(detail) + '</p>\n'
       + '<ul class="facts"><li>خامة قطن مريحة ومعالجة ضد الوبرة</li><li>الدفع عند الاستلام</li><li>توصيل لكل المحافظات خلال 2 إلى 5 أيام</li><li>مقاسات متاحة: ' + esc(sizes) + '</li></ul>\n'
-      + '<a class="cta" href="./#product-' + pid + '">اطلب دلوقتي</a>\n'
+      + (p.soldOut ? '<span class="cta sold">Coming soon</span>\n' : '<a class="cta" href="./#product-' + pid + '">اطلب دلوقتي</a>\n')
       + '<a class="wa" href="https://wa.me/201271449413" rel="noopener">اسأل على واتساب</a>\n'
       + '</div>\n</div>\n'
       + '<section class="more"><h2>منتجات تانية من Lady Grace</h2><ul>' + more + '</ul></section>\n'
@@ -842,7 +842,7 @@ textarea{min-height:70px;resize:vertical}
     p.soldOut = !p.soldOut;
     if (!p.soldOut) delete p.soldOut;
     busy('بيتحفظ…');
-    try { await saveProducts('Lady Grace admin: ' + (p.soldOut ? 'خلص ' : 'متاح تاني ') + p.name); panel('اتحفظ ✔'); }
+    try { await saveProducts('Lady Grace admin: ' + (p.soldOut ? 'خلص ' : 'متاح تاني ') + p.name); await ensureProductPage(p); panel('اتحفظ ✔'); }
     catch (e) { handleSaveError(e); }
   }
 
