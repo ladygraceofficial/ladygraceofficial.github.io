@@ -1080,6 +1080,17 @@ textarea{min-height:70px;resize:vertical}
     if (flash) app.insertAdjacentHTML('afterbegin', '<p class="ok" style="margin:0 0 10px">' + esc(flash) + '</p>');
   }
 
+  /* ---------- زرار الرجوع يفضل جوه اللوحة ---------- */
+  function lgGuardPush(){ try { history.pushState({ lgAdmin: 1 }, '', location.href); } catch (e) {} }
+  window.addEventListener('popstate', function(){
+    lgGuardPush();
+    if (state.token && state.products.length && !document.querySelector('[data-edit]')) {
+      state.editing = null; state.hero = null;
+      try { panel(); } catch (e) {}
+    }
+  });
+  lgGuardPush();
+
   /* ---------- بداية ---------- */
   var saved = lsGet(KEY_STORE);
   var sess = ssGet(KEY_SESS);
