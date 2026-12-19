@@ -10,9 +10,5 @@ window.LG_HERO_MEDIA = [
     "src": "images/hero-hoodies-wide.webp",
     "mobile": "images/hero-hoodies-phone.webp",
     "alt": "هوديز Lady Grace بالأربع ألوان"
-  },
-  {
-    "type": "video",
-    "src": "images/hero/v-14bfj3c-6486.mp4"
   }
 ];
