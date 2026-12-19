@@ -334,7 +334,7 @@ textarea{min-height:70px;resize:vertical}
         + '</div>'
         + '<div class="row" style="margin-top:9px;gap:8px">'
         +   '<label class="pmeta" for="hsec' + i + '" style="flex:1;font-weight:700;color:var(--navy)">مدة الظهور بالثواني <span style="font-weight:400">— فاضي = ٥ ثواني</span></label>'
-        +   '<input id="hsec' + i + '" class="input" data-hsec="' + i + '" type="text" inputmode="numeric" autocomplete="off" value="' + (m.seconds ? esc(String(m.seconds)) : '') + '" placeholder="٥" style="width:78px;flex:none;text-align:center;padding:8px">'
+        +   '<input id="hsec' + i + '" class="input" data-hsec="' + i + '" type="text" inputmode="numeric" autocomplete="off" value="' + (m.seconds ? esc(String(m.seconds)) : '') + '" placeholder="5" style="width:78px;flex:none;text-align:center;padding:8px">'
         + '</div><div class="actions">'
         +   '<button type="button" class="btn ghost sm" data-hup="' + i + '"' + (i === 0 ? ' disabled' : '') + '>↑ فوق</button>'
         +   '<button type="button" class="btn ghost sm" data-hdown="' + i + '"' + (i === items.length - 1 ? ' disabled' : '') + '>↓ تحت</button>'
