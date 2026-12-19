@@ -807,12 +807,13 @@ textarea{min-height:70px;resize:vertical}
       var img = (p.images || []).filter(Boolean)[0] || '';
       return '<div class="card"><div class="pcard">'
         + '<div class="pthumb">' + (img ? '<img src="' + esc(img) + '" alt="">' : 'Lady Grace') + '</div>'
-        + '<div><div class="pname">' + esc(p.name) + (p.hidden ? '<span class="badge off">مخفي</span>' : '') + '</div>'
+        + '<div><div class="pname">' + esc(p.name) + (p.hidden ? '<span class="badge off">مخفي</span>' : '') + (p.soldOut ? '<span class="badge off">خلص</span>' : '') + '</div>'
         + '<div class="pmeta">' + esc(p.price) + ' جنيه · ' + (p.sizes || []).join(' / ') + '</div>'
         + '<div class="pmeta">' + esc((p.colors || []).map(function(c){ return c.name; }).join(' · ')) + '</div></div>'
         + '</div><div class="actions">'
         +   '<button type="button" class="btn sm" data-edit="' + i + '">تعديل</button>'
         +   '<button type="button" class="btn ghost sm" data-hide="' + i + '">' + (p.hidden ? 'إظهار' : 'إخفاء') + '</button>'
+        +   '<button type="button" class="btn ghost sm" data-sold="' + i + '">' + (p.soldOut ? 'متاح تاني' : 'خلص') + '</button>'
         +   '<button type="button" class="btn ghost sm" data-up="' + i + '"' + (i === 0 ? ' disabled' : '') + '>↑ فوق</button>'
         +   '<button type="button" class="btn ghost sm" data-down="' + i + '"' + (i === state.products.length - 1 ? ' disabled' : '') + '>↓ تحت</button>'
         +   '<button type="button" class="btn danger sm" data-del="' + i + '">حذف</button>'
@@ -825,6 +826,7 @@ textarea{min-height:70px;resize:vertical}
     el('heroBtn').onclick = function(){ heroScreen(); };
     app.querySelectorAll('[data-edit]').forEach(function(b){ b.onclick = function(){ editScreen(Number(b.dataset.edit)); }; });
     app.querySelectorAll('[data-hide]').forEach(function(b){ b.onclick = function(){ toggleHidden(Number(b.dataset.hide)); }; });
+    app.querySelectorAll('[data-sold]').forEach(function(b){ b.onclick = function(){ toggleSold(Number(b.dataset.sold)); }; });
     app.querySelectorAll('[data-up]').forEach(function(b){ b.onclick = function(){ move(Number(b.dataset.up), -1); }; });
     app.querySelectorAll('[data-down]').forEach(function(b){ b.onclick = function(){ move(Number(b.dataset.down), 1); }; });
     app.querySelectorAll('[data-del]').forEach(function(b){ b.onclick = function(){ removeProduct(Number(b.dataset.del)); }; });
@@ -832,6 +834,16 @@ textarea{min-height:70px;resize:vertical}
 
   function busy(msg){
     app.innerHTML = '<div class="card center">' + esc(msg) + '</div>';
+  }
+
+  async function toggleSold(i){
+    var p = state.products[i];
+    if (!p) return;
+    p.soldOut = !p.soldOut;
+    if (!p.soldOut) delete p.soldOut;
+    busy('بيتحفظ…');
+    try { await saveProducts('Lady Grace admin: ' + (p.soldOut ? 'خلص ' : 'متاح تاني ') + p.name); panel('اتحفظ ✔'); }
+    catch (e) { handleSaveError(e); }
   }
 
   async function toggleHidden(i){
