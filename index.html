@@ -584,7 +584,7 @@ function initHeroSlides(){
   show(0);
 }
 /* ===== عرض صورة المنتج كاملة: دوس على الصورة الكبيرة تفتح، وقلّب بين الصور وهي مفتوحة ===== */
-let lgLbIndex=0,lgLbPics=[],lgLbEl=null;
+let lgLbIndex=0,lgLbPics=[],lgLbEl=null,lgLbHistory=false,lgLbRestore=-1;
 function lgLbCurrentIndex(){
   const thumbs=[...document.querySelectorAll('#galleryThumbs .thumb')];
   const i=thumbs.findIndex(t=>t.classList.contains('active'));
@@ -637,6 +637,15 @@ function lgLbOpen(i){
   lgLbBuild();lgLbUpdate();
   lgLbEl.classList.add('on');
   document.body.style.overflow='hidden';
+  if(!lgLbHistory){
+    try{history.pushState({zia:true,lgLb:1,pid:selectedProduct.id},'',location.href);lgLbHistory=true}catch(e){}
+  }
+}
+function lgLbSelect(i){
+  const thumbs=document.querySelectorAll('#galleryThumbs .thumb');
+  if(!thumbs.length)return;
+  const t=thumbs[Math.max(0,Math.min(i,thumbs.length-1))];
+  if(t&&!t.classList.contains('active'))t.click();
 }
 function lgLbStep(d){
   if(lgLbPics.length<2)return;
@@ -645,10 +654,18 @@ function lgLbStep(d){
   const t=document.querySelectorAll('#galleryThumbs .thumb')[lgLbIndex];
   if(t)t.click();
 }
-function lgLbClose(){
+function lgLbClose(fromPop){
   if(!lgLbEl)return;
   lgLbEl.classList.remove('on');
   document.body.style.overflow='';
+  if(lgLbHistory){
+    lgLbHistory=false;
+    if(!fromPop){
+      /* نقفل بزر ✕ أو دوسة برّه: نشيل سطر الهيستوري اللي اتضاف وقت الفتح */
+      lgLbRestore=lgLbIndex;
+      try{history.back()}catch(e){lgLbRestore=-1}
+    }
+  }
 }
 function lgInitLightbox(){
   document.addEventListener('click',function(e){
@@ -656,6 +673,19 @@ function lgInitLightbox(){
     if(!e.target.closest('#galleryMain'))return;
     if(!selectedProduct)return;
     lgLbOpen(lgLbCurrentIndex());
+  });
+  window.addEventListener('popstate',function(){
+    /* زر الرجوع في الموبايل: يقفل الصورة الكاملة وميخرجش من الصفحة */
+    if(lgLbHistory&&lgLbEl&&lgLbEl.classList.contains('on')){
+      const keep=lgLbIndex;
+      lgLbClose(true);
+      lgLbRestore=keep;
+      return;
+    }
+    if(lgLbRestore>=0){
+      const i=lgLbRestore;lgLbRestore=-1;
+      lgLbSelect(i);
+    }
   });
   document.addEventListener('keydown',function(e){
     if(!lgLbEl||!lgLbEl.classList.contains('on'))return;
