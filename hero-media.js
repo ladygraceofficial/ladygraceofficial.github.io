@@ -6,11 +6,6 @@
 */
 window.LG_HERO_MEDIA = [
   {
-    "type": "video",
-    "src": "images/hero/v-14bfj3c-6486.mp4",
-    "seconds": 4
-  },
-  {
     "type": "image",
     "src": "images/hero-hoodies-wide.webp",
     "mobile": "images/hero-hoodies-phone.webp",
