@@ -296,6 +296,11 @@ footer{background:#14100c;border-top:1px solid rgba(176,138,69,.35);color:#a89a8
 .lg-lb-x{position:absolute;top:12px;right:12px;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:20px;line-height:1;cursor:pointer}
 .lg-lb-nav{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:30px;line-height:1;cursor:pointer}
 .lg-lb-prev{right:10px}
+.like-chip{position:absolute;top:10px;left:10px;z-index:3;display:inline-flex;align-items:center;gap:5px;border:0;border-radius:999px;padding:4px 10px;background:rgba(255,255,255,.92);color:#7a6a4e;font:700 12px/1.4 "Cairo",Tahoma,Arial,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(60,40,10,.16);direction:ltr}
+.like-chip .like-heart{font-size:14px;line-height:1;color:#c0392b}
+.like-chip .like-count{font-variant-numeric:tabular-nums}
+.like-chip.liked{background:#fff0ee;color:#b3261e}
+.like-chip:hover{transform:scale(1.04)}
 .lg-lb-next{left:10px}
 @media(max-width:760px){.lg-lb-stage img{max-width:100%;max-height:86%}.lg-lb-nav{width:40px;height:40px;font-size:26px}.lg-lb-x{width:36px;height:36px;font-size:18px}}
 </style>
@@ -448,7 +453,7 @@ function lgAdaptGallery(){
   lgAdaptWhenReady(main,main.querySelector('img'),lgAspect(main),false,el=>{el.style.border=el.style.background?'0':''});
   $('galleryThumbs').querySelectorAll('.thumb').forEach(t=>{lgAdaptWhenReady(t,t.querySelector('img'),lgAspect(t),false)});
 }
-function renderProducts(){const grid=$('productGrid');grid.innerHTML='';products.forEach((p,i)=>{const el=document.createElement('article');el.className='card';el.setAttribute('role','link');el.tabIndex=0;el.setAttribute('aria-label',`${p.name} — ${p.price} جنيه`);el.innerHTML=`<div class="product-art"><span class="badge">${p.tag||'جديد'}</span>${hoodieArt(i,0,false,p)}<div class="card-overlay"><h3>${p.name}</h3><div class="price">${p.price} جنيه</div></div></div>`;const open=()=>{if(el.classList.contains('card-press'))return;el.classList.add('card-press');setTimeout(()=>{el.classList.remove('card-press');openProduct(Number(p.id));setTimeout(lgDetailPop,80)},170)};el.onclick=open;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}};grid.appendChild(el);lgAdaptCard(el)});startCardSlideshows()}
+function renderProducts(){const grid=$('productGrid');grid.innerHTML='';products.forEach((p,i)=>{const el=document.createElement('article');el.className='card';el.setAttribute('role','link');el.tabIndex=0;el.setAttribute('aria-label',`${p.name} — ${p.price} جنيه`);el.innerHTML=`<div class="product-art"><span class="badge">${p.tag||'جديد'}</span><button class="like-chip" type="button" data-like="${p.id}" aria-label="لايك على ${p.name}"><span class="like-heart">♡</span><span class="like-count"></span></button>${hoodieArt(i,0,false,p)}<div class="card-overlay"><h3>${p.name}</h3><div class="price">${p.price} جنيه</div></div></div>`;const open=()=>{if(el.classList.contains('card-press'))return;el.classList.add('card-press');setTimeout(()=>{el.classList.remove('card-press');openProduct(Number(p.id));setTimeout(lgDetailPop,80)},170)};el.onclick=open;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}};grid.appendChild(el);lgAdaptCard(el)});startCardSlideshows()}
 let cardSlideTimers=[];
 function startCardSlideshows(){cardSlideTimers.forEach(t=>clearInterval(t));cardSlideTimers=[];const grid=$('productGrid');if(!grid)return;if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cards=grid.children;products.forEach((p,i)=>{const urls=(p.images||[]).filter(Boolean);if(urls.length<2)return;const img=cards[i]&&cards[i].querySelector('.product-art img');if(!img)return;const valid=[];let left=urls.length;const start=()=>{if(--left)return;const list=urls.filter(u=>valid.indexOf(u)>-1);if(list.length<2)return;let n=0;cardSlideTimers.push(setInterval(()=>{n=(n+1)%list.length;img.classList.add('sliding');setTimeout(()=>{img.src=list[n];img.classList.remove('sliding')},220)},3000))};urls.forEach(u=>{const probe=new Image();probe.onload=()=>{valid.push(u);start()};probe.onerror=start;probe.src=u})})}
 let showcaseIndex=0,showcaseTimer=null;
@@ -583,6 +588,76 @@ function initHeroSlides(){
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleNext()});
   show(0);
 }
+/* ===== لايكات الهوديز: عداد مشترك لكل الزوار + ترتيب حسب اللايكات ===== */
+const LG_LIKES_API='https://abacus.jasoncameron.dev';
+const LG_LIKES_NS='ladygrace-shop';
+const LG_LIKES_STORE='lg_likes_v1';
+let lgLikeCounts={},lgLikesOk=false;
+function lgLikedMap(){try{return JSON.parse(localStorage.getItem(LG_LIKES_STORE)||'{}')||{}}catch(e){return{}}}
+function lgLikedHas(id){return !!lgLikedMap()[id]}
+function lgLikedAdd(id){try{const m=lgLikedMap();m[id]=1;localStorage.setItem(LG_LIKES_STORE,JSON.stringify(m))}catch(e){}}
+function lgPaintLikes(){
+  document.querySelectorAll('#productGrid .like-chip').forEach(function(b){
+    const id=Number(b.dataset.like);
+    const c=b.querySelector('.like-count');
+    const liked=lgLikedHas(id);
+    b.classList.toggle('liked',liked);
+    b.querySelector('.like-heart').textContent=liked?'♥':'♡';
+    const v=lgLikeCounts[id];
+    if(v==null){b.style.display='none'}
+    else{b.style.display='';c.textContent=v}
+  });
+}
+async function lgLoadLikes(){
+  const ids=products.map(function(p){return p.id});
+  const res=await Promise.all(ids.map(async function(id){
+    try{
+      const ctl=new AbortController();
+      const t=setTimeout(function(){ctl.abort()},6000);
+      const r=await fetch(LG_LIKES_API+'/get/'+LG_LIKES_NS+'/hoodie-'+id,{cache:'no-store',signal:ctl.signal});
+      clearTimeout(t);
+      if(r.status===404)return [id,0];
+      if(!r.ok)return [id,null];
+      const j=await r.json();
+      return [id,Number(j&&j.value)||0];
+    }catch(e){return [id,null]}
+  }));
+  res.forEach(function(pair){lgLikeCounts[pair[0]]=pair[1]});
+  lgLikesOk=res.some(function(p){return p[1]!=null});
+  lgPaintLikes();
+  if(lgLikesOk)lgSortByLikes();
+}
+function lgSortByLikes(){
+  const before=products.map(function(p){return p.id}).join(',');
+  products.sort(function(a,b){
+    const va=lgLikeCounts[a.id]==null?-1:lgLikeCounts[a.id];
+    const vb=lgLikeCounts[b.id]==null?-1:lgLikeCounts[b.id];
+    if(vb!==va)return vb-va;
+    return 0; /* متساويين: يفضلوا بترتيبهم الأصلي */
+  });
+  if(products.map(function(p){return p.id}).join(',')!==before){renderProducts();lgPaintLikes()}
+}
+async function lgLikeTap(btn){
+  const id=Number(btn.dataset.like);
+  if(!id||lgLikedHas(id))return;
+  lgLikedAdd(id);
+  const c=btn.querySelector('.like-count');
+  btn.classList.add('liked');
+  btn.querySelector('.like-heart').textContent='♥';
+  c.textContent=(Number(c.textContent)||0)+1;
+  try{
+    const r=await fetch(LG_LIKES_API+'/hit/'+LG_LIKES_NS+'/hoodie-'+id,{cache:'no-store'});
+    if(r.ok){const j=await r.json();if(j&&j.value!=null){const v=Number(j.value)||0;c.textContent=v;lgLikeCounts[id]=v;lgSortByLikes()}}
+  }catch(e){}
+}
+document.addEventListener('click',function(e){
+  if(!e.target.closest)return;
+  const b=e.target.closest('.like-chip');
+  if(!b)return;
+  e.preventDefault();e.stopPropagation();
+  lgLikeTap(b);
+},true);
+
 /* ===== عرض صورة المنتج كاملة: دوس على الصورة الكبيرة تفتح، وقلّب بين الصور وهي مفتوحة ===== */
 let lgLbIndex=0,lgLbPics=[],lgLbEl=null,lgLbHistory=false,lgLbRestore=-1;
 function lgLbCurrentIndex(){
@@ -694,7 +769,7 @@ function lgInitLightbox(){
     else if(e.key==='ArrowRight')lgLbStep(-1);
   });
 }
-renderProducts();lgInitLightbox();renderShowcase();restartShowcase();initHeroSlides();
+renderProducts();lgInitLightbox();lgLoadLikes();renderShowcase();restartShowcase();initHeroSlides();
 loadCart();
 renderGovernorates();
 syncCartBadge();
