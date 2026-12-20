@@ -519,7 +519,7 @@ function shareProduct(){if(!selectedProduct)return;const base=new URL('.',locati
 function initVisitCounter(){
   const box=$('visitCount'),num=$('visitCountNum');
   if(!box||!num)return;
-  const API='https://abacus.jasoncameron.dev/',NS='zia-store-eg',KEY='site-visits',SEEN='zia_visit_v1';
+  const API='https://ladygrace-counters.tathsaber.workers.dev/',NS='zia-store-eg',KEY='site-visits',SEEN='zia_visit_v1';
   let seen=false;
   try{seen=localStorage.getItem(SEEN)==='1'}catch(e){}
   const VIS_CACHE='zia_visits_cache_v1';
@@ -596,7 +596,7 @@ function initHeroSlides(){
   show(0);
 }
 /* ===== لايكات الهوديز: عداد مشترك لكل الزوار + ترتيب حسب اللايكات ===== */
-const LG_LIKES_API='https://abacus.jasoncameron.dev';
+const LG_LIKES_API='https://ladygrace-counters.tathsaber.workers.dev';
 const LG_LIKES_NS='ladygrace-shop';
 const LG_LIKES_STORE='lg_likes_v1';
 const LG_LIKES_COUNT_STORE='lg_like_counts_v1',LG_LIKES_FRESH_MS=90000;
