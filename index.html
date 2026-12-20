@@ -522,6 +522,9 @@ function initVisitCounter(){
   const API='https://abacus.jasoncameron.dev/',NS='zia-store-eg',KEY='site-visits',SEEN='zia_visit_v1';
   let seen=false;
   try{seen=localStorage.getItem(SEEN)==='1'}catch(e){}
+  const VIS_CACHE='zia_visits_cache_v1';
+  let visCached=0;try{visCached=Number(localStorage.getItem(VIS_CACHE))||0}catch(e){}
+  if(visCached>0){num.textContent=visCached.toLocaleString('en-US');num.hidden=false}
   const opts={cache:'no-store'};
   let timer=null;
   if(typeof AbortController!=='undefined'){const ctrl=new AbortController();opts.signal=ctrl.signal;timer=setTimeout(()=>ctrl.abort(),7000)}
@@ -532,6 +535,7 @@ function initVisitCounter(){
       if(!isFinite(v)||v<=0)return;
       num.textContent=v.toLocaleString('en-US');
       num.hidden=false;
+      try{localStorage.setItem(VIS_CACHE,String(v))}catch(e){}
       if(!seen){try{localStorage.setItem(SEEN,'1')}catch(e){}}
     })
     .catch(()=>{})
@@ -595,7 +599,10 @@ function initHeroSlides(){
 const LG_LIKES_API='https://abacus.jasoncameron.dev';
 const LG_LIKES_NS='ladygrace-shop';
 const LG_LIKES_STORE='lg_likes_v1';
-let lgLikeCounts={},lgLikesOk=false;
+const LG_LIKES_COUNT_STORE='lg_like_counts_v1',LG_LIKES_FRESH_MS=90000;
+function lgCountsCache(){try{return JSON.parse(localStorage.getItem(LG_LIKES_COUNT_STORE)||'{}')||{}}catch(e){return{}}}
+function lgCountsSave(o){try{localStorage.setItem(LG_LIKES_COUNT_STORE,JSON.stringify(o))}catch(e){}}
+let lgLikeCounts=lgCountsCache(),lgLikesOk=false,lgLikesBusy=false;
 function lgLikedMap(){try{return JSON.parse(localStorage.getItem(LG_LIKES_STORE)||'{}')||{}}catch(e){return{}}}
 function lgLikedHas(id){return !!lgLikedMap()[id]}
 function lgLikedAdd(id){try{const m=lgLikedMap();m[id]=1;localStorage.setItem(LG_LIKES_STORE,JSON.stringify(m))}catch(e){}}
@@ -612,6 +619,8 @@ function lgPaintLikes(){
   });
 }
 async function lgLoadLikes(){
+  if(lgLikesBusy)return;lgLikesBusy=true;
+  try{const last=Number(sessionStorage.getItem('lg_likes_at')||0);if(Date.now()-last<LG_LIKES_FRESH_MS&&Object.keys(lgLikeCounts).length){lgPaintLikes();lgSortByLikes();return}}catch(e){}
   const ids=products.map(function(p){return p.id});
   const res=await Promise.all(ids.map(async function(id){
     try{
@@ -620,17 +629,19 @@ async function lgLoadLikes(){
       const r=await fetch(LG_LIKES_API+'/get/'+LG_LIKES_NS+'/hoodie-'+id,{cache:'no-store',signal:ctl.signal});
       clearTimeout(t);
       if(r.status===404)return [id,0];
-      if(!r.ok)return [id,null];
+      if(!r.ok)return [id,lgLikeCounts[id]==null?null:lgLikeCounts[id]];
       const j=await r.json();
       return [id,Number(j&&j.value)||0];
-    }catch(e){return [id,null]}
+    }catch(e){return [id,lgLikeCounts[id]==null?null:lgLikeCounts[id]]}
   }));
-  res.forEach(function(pair){lgLikeCounts[pair[0]]=pair[1]});
+  res.forEach(function(pair){if(pair[1]!=null)lgLikeCounts[pair[0]]=pair[1]});
+  lgCountsSave(lgLikeCounts);
+  try{sessionStorage.setItem('lg_likes_at',String(Date.now()))}catch(e){}
   lgLikesOk=res.some(function(p){return p[1]!=null});
   lgPaintLikes();
   if(lgLikesOk)lgSortByLikes();
 }
-function lgSortByLikes(){
+function lgSortProducts(){
   const before=products.map(function(p){return p.id}).join(',');
   products.sort(function(a,b){
     const va=lgLikeCounts[a.id]==null?-1:lgLikeCounts[a.id];
@@ -638,8 +649,9 @@ function lgSortByLikes(){
     if(vb!==va)return vb-va;
     return 0; /* متساويين: يفضلوا بترتيبهم الأصلي */
   });
-  if(products.map(function(p){return p.id}).join(',')!==before){renderProducts();lgPaintLikes()}
+  return products.map(function(p){return p.id}).join(',')!==before
 }
+function lgSortByLikes(){if(lgSortProducts()){renderProducts();lgPaintLikes()}}
 async function lgLikeTap(btn){
   const id=Number(btn.dataset.like);
   if(!id||lgLikedHas(id))return;
@@ -650,7 +662,7 @@ async function lgLikeTap(btn){
   c.textContent=(Number(c.textContent)||0)+1;
   try{
     const r=await fetch(LG_LIKES_API+'/hit/'+LG_LIKES_NS+'/hoodie-'+id,{cache:'no-store'});
-    if(r.ok){const j=await r.json();if(j&&j.value!=null){const v=Number(j.value)||0;c.textContent=v;lgLikeCounts[id]=v;lgSortByLikes()}}
+    if(r.ok){const j=await r.json();if(j&&j.value!=null){const v=Number(j.value)||0;c.textContent=v;lgLikeCounts[id]=v;lgCountsSave(lgLikeCounts);lgSortByLikes()}}
   }catch(e){}
 }
 document.addEventListener('click',function(e){
@@ -772,7 +784,7 @@ function lgInitLightbox(){
     else if(e.key==='ArrowRight')lgLbStep(-1);
   });
 }
-renderProducts();lgInitLightbox();lgLoadLikes();renderShowcase();restartShowcase();initHeroSlides();
+lgSortProducts();renderProducts();lgPaintLikes();lgInitLightbox();lgLoadLikes();renderShowcase();restartShowcase();initHeroSlides();
 loadCart();
 renderGovernorates();
 syncCartBadge();
