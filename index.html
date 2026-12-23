@@ -285,6 +285,23 @@ footer{background:#14100c;border-top:1px solid rgba(176,138,69,.35);color:#a89a8
 }
 @media(prefers-reduced-motion:reduce){#productDetail.view.active,#productDetail .gallery-main.lg-in{animation:none!important}#productGrid .card.card-press{transform:none}}
 
+
+/* ===== Lady Grace — intro: اسم البراند بيتكتب ثم الصفحة تتكشف ===== */
+#lgIntro{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(720px 720px at 50% 40%, rgba(214,180,120,.22), rgba(214,180,120,0) 70%),
+             linear-gradient(180deg,#fff 0%,#fdfaf3 55%,#f8efdd 100%);
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;}
+#lgIntro .lgI-in{display:flex;flex-direction:column;align-items:center;gap:clamp(18px,4.6vw,52px);}
+#lgIntro .lgI-logo{width:min(28vw,200px);height:auto;aspect-ratio:1/1;border-radius:50%;object-fit:cover;
+  opacity:0;transform:scale(.86);will-change:transform,opacity;
+  filter:drop-shadow(0 14px 30px rgba(120,90,40,.18));}
+#lgIntro .lgI-word{width:min(57vw,420px);line-height:0;will-change:mask-image;
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  -webkit-mask-image:linear-gradient(90deg,#000 0,#000 0px,rgba(0,0,0,0) 0px);
+  mask-image:linear-gradient(90deg,#000 0,#000 0px,rgba(0,0,0,0) 0px);}
+#lgIntro .lgI-word img{width:100%;height:auto;display:block;filter:drop-shadow(0 3px 9px rgba(150,115,50,.13));}
+#lgIntro .lgI-rule{display:block;height:2px;width:0;opacity:0;margin-top:6px;
+  background:linear-gradient(90deg,rgba(176,138,69,0),#b08a45 20%,#d6b478 50%,#b08a45 80%,rgba(176,138,69,0));}
 </style>
 <style>
 /* عرض صورة المنتج كاملة (لايت بوكس) */
@@ -308,6 +325,16 @@ footer{background:#14100c;border-top:1px solid rgba(176,138,69,.35);color:#a89a8
 </style>
 </head>
 <body>
+<div id="lgIntro" aria-hidden="true">
+  <div class="lgI-in">
+    <img class="lgI-logo" src="images/lady-grace-logo.png" alt="" width="900" height="900" decoding="async">
+    <div class="lgI-word"><img src="images/lady-grace-wordmark.png" alt="Lady Grace" width="477" height="163"></div>
+    <span class="lgI-rule"></span>
+  </div>
+</div>
+<noscript><style>#lgIntro{display:none}</style></noscript>
+<script>try{if(sessionStorage.getItem('lgIntroSeen')){var _li=document.getElementById('lgIntro');if(_li)_li.parentNode.removeChild(_li);}}catch(e){}</script>
+
 <header><div class="wrap nav"><div class="logo-block"><a class="brand-wordmark" href="#" aria-label="Lady Grace"><img src="images/lady-grace-wordmark.png" alt="Lady Grace" width="477" height="163"></a><span class="owner-credit">Owner: Radwa Mohamed Kamal</span></div><nav class="links"><a href="#home">الرئيسية</a><a href="#products">المنتجات</a><a href="#about">من نحن</a><a href="https://wa.me/201271449413" target="_blank" rel="noopener">اتصل بنا</a></nav><button class="navbtn" type="button" onclick="showView('cartView')">🛒 السلة</button></div></header>
 <main>
 <section class="hero" id="home"><div class="wrap hero-inner"><div class="hero-copy"><div class="eyebrow">LADY GRACE</div><h1>أسلوبك..<br><span class="blue">يبدأ من هنا</span><span class="visits" id="visitCount" title="عدد زوار الموقع" aria-label="عدد زوار الموقع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.8 12S5.6 5.6 12 5.6 22.2 12 22.2 12 18.4 18.4 12 18.4 1.8 12 1.8 12Z"/><circle cx="12" cy="12" r="3.1"/></svg><span class="visits-n" id="visitCountNum" hidden></span></span></h1><p>هوديز بتصاميم عصرية وخامة مريحة، معمول علشان تعبر عن شخصيتك كل يوم.</p><a class="cta" href="#products" onclick="showView('products')">تسوق الآن　➜</a></div><div class="hero-art"><figure class="hero-photo" id="heroPhoto"><div class="hero-slides" id="heroSlides"><div class="hero-slide on"><picture><source media="(max-width:760px)" srcset="images/hero-hoodies-phone.webp"><img src="images/hero-hoodies-wide.webp" alt="هوديز Lady Grace بالأربع ألوان" fetchpriority="high"></picture></div></div></figure></div></div></section>
@@ -790,5 +817,71 @@ renderGovernorates();
 syncCartBadge();
 applyRoute();
 initVisitCounter();
+</script>
+<script>
+/* Lady Grace — intro. بيظهر مرة واحدة في الجلسة (sessionStorage)، وأي لمسة أو سكرول بيعدّيه. */
+(function(){
+  var box=document.getElementById('lgIntro'); if(!box) return;
+  var logo=box.querySelector('.lgI-logo'), word=box.querySelector('.lgI-word'), rule=box.querySelector('.lgI-rule');
+  var done=false;
+  function finish(){
+    if(done) return; done=true;
+    try{ sessionStorage.setItem('lgIntroSeen','1'); }catch(e){}
+    box.style.webkitMaskImage='none'; box.style.maskImage='none';
+    if(box.parentNode) box.parentNode.removeChild(box);
+  }
+  var reduce=false;
+  try{ reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+  if(reduce || !logo || !word || !rule){ finish(); return; }
+  ['click','touchstart','wheel','keydown'].forEach(function(ev){
+    box.addEventListener(ev, function(){ finish(); }, {passive:true});
+  });
+  window.addEventListener('scroll', function(){ finish(); }, {passive:true});
+
+  var cx=0, cy=0, maxR=1400, W=360, ruleW=240, t0=0;
+  function measure(){
+    var lr=logo.getBoundingClientRect();
+    cx=lr.left+lr.width/2; cy=lr.top+lr.height/2;
+    var w=window.innerWidth, h=window.innerHeight;
+    maxR=Math.max(Math.hypot(cx,cy),Math.hypot(w-cx,cy),Math.hypot(cx,h-cy),Math.hypot(w-cx,h-cy))+120;
+    W=word.getBoundingClientRect().width;
+    ruleW=Math.min(240, w*0.22);
+  }
+  measure();
+  window.addEventListener('resize', measure);
+
+  function easeOut(x){ return 1-Math.pow(1-x,3); }
+  function easeInOut(x){ return x<.5 ? 4*x*x*x : 1-Math.pow(-2*x+2,3)/2; }
+  function seg(t,a,b){ var x=(t-a)/(b-a); return x<0?0:(x>1?1:x); }
+
+  function frame(now){
+    if(done) return;
+    if(!t0) t0=now;
+    var t=(now-t0)/1000;
+
+    var lg=easeOut(seg(t,0.10,0.95));
+    logo.style.opacity=lg;
+    logo.style.transform='scale('+(0.86+0.14*lg)+')';
+
+    var p=easeInOut(seg(t,0.95,2.95));
+    var edge=p*W;
+    var m='linear-gradient(90deg,#000 0px,#000 '+Math.max(0,edge-55)+'px,rgba(0,0,0,0) '+edge+'px,rgba(0,0,0,0) 100%)';
+    word.style.webkitMaskImage=m; word.style.maskImage=m;
+
+    var ru=easeOut(seg(t,3.0,3.55));
+    rule.style.width=(ruleW*ru)+'px';
+    rule.style.opacity=0.9*ru;
+
+    var w=seg(t,3.92,4.95);
+    if(w>0){
+      var r=easeInOut(w)*maxR;
+      var mm='radial-gradient(circle '+r+'px at '+cx+'px '+cy+'px, rgba(0,0,0,0) 0px, rgba(0,0,0,0) '+Math.max(0,r-90)+'px, #000 '+r+'px)';
+      box.style.webkitMaskImage=mm; box.style.maskImage=mm;
+    }
+    if(t>5.05){ finish(); return; }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
 </script>
 </body></html>
